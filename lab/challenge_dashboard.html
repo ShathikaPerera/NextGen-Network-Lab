@@ -1,35 +1,2014 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NextGen · Network Challenge</title>
-<style>
-:root{color-scheme:dark;--bg:#081322;--panel:#122339;--line:#2a4059;--text:#e7eff7;--muted:#9eb2c9;--teal:#62dfc4;--gold:#f2c878}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#16314a 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}main{max-width:1400px;margin:auto;padding:32px 24px 60px}.eyebrow{font-size:12px;letter-spacing:.15em;color:var(--teal)}h1{font-size:clamp(32px,5vw,56px);line-height:1.1;margin:12px 0}h2{font-size:21px;margin:0 0 15px}p{color:var(--muted)}a{color:var(--teal)}nav{display:flex;flex-wrap:wrap;gap:22px;margin:20px 0}.card{background:linear-gradient(140deg,#162b43,#102136);border:1px solid var(--line);border-radius:18px;padding:24px;margin:18px 0}.controls{display:flex;flex-wrap:wrap;gap:15px;align-items:end}label{display:flex;flex-direction:column;gap:7px;color:var(--muted);font-size:13px}select,input{border:1px solid #3c5672;border-radius:9px;background:#213b55;color:var(--text);padding:12px;font-size:14px;max-width:100%}input{width:85px}button{cursor:pointer;background:var(--teal);color:#062c28;border:0;border-radius:9px;padding:14px 22px;font-weight:750;font-size:14px}button.secondary{background:#253c56;color:var(--text);border:1px solid #46627d}button:disabled{opacity:.4;cursor:default}.nodes{display:flex;flex-wrap:wrap;gap:12px}.node{border:1px solid var(--line);border-radius:9px;padding:9px 13px}.dot{display:inline-block;width:9px;height:9px;background:#d6ad5d;border-radius:50%;margin-right:8px}.dot.good{background:#5cdaa7}.dot.bad{background:#f18389}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.kpi{border:1px solid var(--line);border-radius:14px;padding:18px}.kpi small{display:block;color:var(--muted)}.kpi strong{display:block;font-size:27px;color:#fff}.hint{font-size:12px;color:var(--muted)}.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;margin:14px 0}.plots{display:grid;grid-template-columns:1fr 1fr;gap:20px}.plot{background:#0b1b2d;width:100%;height:220px;border-radius:10px}.videos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.video{margin:0;padding:18px;min-width:0}.pair{width:100%;height:auto;background:#0a192a;border-radius:9px;aspect-ratio:960/300}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}.metrics small{display:block;color:var(--muted);font-size:11px}.metrics b{font-size:16px}.pill{display:inline-block;border:1px solid #47617c;border-radius:20px;padding:5px 12px;margin-right:10px;color:var(--gold)}#error{color:#ff9da2}#reportlinks{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}details{margin-top:20px}summary{cursor:pointer;color:var(--teal)}@media(max-width:1000px){.videos{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.plots{grid-template-columns:1fr}}@media(max-width:500px){main{padding:22px 14px}.card{padding:17px}.kpis{grid-template-columns:1fr 1fr}.kpi strong{font-size:22px}}
-</style><main><header><div class="eyebrow">FOUR REAL PIS · CONTROLLED LINK · MEASURED OUTCOMES</div><h1>Network Challenge</h1><p>Watch the participating campus feeds share a changing link. Compare equal allocation, reactive feedback and an experimental demand forecast.</p><nav><a href="/video">Original three-video demo</a><a href="/traffic">Command / sensor / bulk lab</a></nav><div class="nodes" id="nodes"></div></header>
-<section class="card"><h2>Choose the challenge</h2><div class="controls"><label>Participating generators<select id="sources"><option value="1,2">Pi1 + Pi2 · Pi3 isolated for power</option><option value="1,2,3">All three generators</option></select></label><label>Link scenario<select id="scenario"><option value="capacity_drop">Link squeeze · 10 → 4.5 → 10</option><option value="busy_link">Busy link · 10 → 3.5 → 7</option><option value="recovery">Recovery · source pause + feedback outage</option><option value="steady">Steady · 10 Mbit/s</option></select></label><label>Video input pattern<select id="workload"><option value="waves">Smooth waves</option><option value="bursts">Seeded bursts</option><option value="steps">Sudden steps</option><option value="surprise">Unfamiliar fast changes</option></select></label><label>Allocation policy<select id="policy"><option value="reactive">Reactive · latest demand</option><option value="fixed">Fixed · equal floors</option><option value="ml" id="mloption">ML · experimental demand forecast</option></select></label><label>Duration<select id="duration"><option value="30">30 seconds</option><option value="36">36 seconds</option><option value="60">60 seconds</option></select></label><label>Seed<input id="seed" type="number" min="0" max="100000" value="17"></label><button id="start" disabled>Start challenge</button><button class="secondary" id="compare" disabled>Compare all policies</button><button class="secondary" id="cancel" disabled>Finish current run &amp; stop suite</button></div><p><span class="pill" id="phase">Checking</span><span id="message">Checking real hardware and assets</span></p><div id="error" role="alert"></div><p id="evaluation" class="hint"></p><p id="topology" class="hint"></p><div id="reportlinks"></div><p class="hint">All policies use the same sender quality/fps adaptation and equal-priority traffic classes. The comparison runs18 bounded experiments: 2 scenarios × 3 paired seeds × 3 policies, with balanced policy order. Preparation and collection add time. Recovery pauses one application and suppresses control messages; it does not unplug a board or Wi-Fi.</p></section>
-<div class="kpis"><div class="kpi"><small>Configured link cap</small><strong id="cap">—</strong><span class="hint">A controlled cap, not measured Wi-Fi capacity</span></div><div class="kpi"><small>Unadapted video demand</small><strong id="demand">—</strong><span class="hint">Source input counters before quality reduction</span></div><div class="kpi"><small>Actually emitted load</small><strong id="emitted">—</strong><span class="hint">Source datagrams + estimated wire overhead</span></div><div class="kpi"><small>Received datagram load</small><strong id="received">—</strong><span class="hint">Receiver-local one-second observations</span></div></div>
-<section class="card"><h2>What changes over time</h2><div class="legend"><span style="color:#62dfc4">● Demand / Pi1 floor</span><span style="color:#8eaff8">● Received / Pi2 floor</span><span style="color:#eecb79">● Forecast / Pi3 floor</span><span style="color:#c59af4">● Configured cap</span><span style="color:#e99eaf">● Actually emitted</span></div><div class="plots"><canvas id="loadplot" class="plot" width="800" height="280"></canvas><canvas id="floorplot" class="plot" width="800" height="280"></canvas></div><p class="hint" id="forecast">Waiting for observations. The ML forecasts application demand; it does not predict physical network capacity.</p></section>
-<div id="videos" class="videos"></div>
-<section class="card"><h2>Read the measurements correctly</h2><p>The left image is the stored original for the same source-frame index as the received image on the right. This synchronised comparison makes codec quality visible; delivery gaps and skipped frames are reported separately. A received frame must hash-match its selected quality variant. Quality3 uses the original JPEG;2 uses480×270/q55;1 uses360×202/q40;0 uses240×135/q30.</p><p>Intentional source skips reduce traffic; missing sent frames represent delivery failure. Codec PSNR excludes missing frames, so it cannot summarise overall viewing quality alone. Receiver arrival gaps, whole-frame ACK RTT and observed browser canvas freezes are different measurements. No cross-device clock subtraction is used to claim one-way latency.</p><details><summary>Browser timing and experiment limits</summary><p>Browser counters advance only after a newly received frame sequence is decoded and drawn in requestAnimationFrame while at least60% of that canvas is within the viewport and the document is visible. A freeze is time beyond500ms without a new drawn frame after startup, within the observed active window. Off-screen/background time is tracked separately; startup is not counted as a freeze. The local preview and polling add CPU/management load. Headless runs have no browser playback measurements, and none are invented. This is a generated-video JPEG/UDP prototype with no audio; the comparison is an engineering pilot, not proof of industry-wide ML superiority.</p></details></section></main>
-<script>
-const $=id=>document.getElementById(id),fmt=(v,u='')=>v===null||v===undefined?'—':Number(v).toFixed(2)+u,colors=['#62dfc4','#8eaff8','#eecb79'];let latest=null,run=null,busy=false,referenceCache=new Map(),windowEnd=0;const client=crypto.randomUUID(),players={},onScreen={};
-for(let i=1;i<=3;i++){const box=document.createElement('section');box.className='card video';box.innerHTML=`<h2>Pi${i} · ${['Campus road','Energy courtyard','Warehouse conveyor'][i-1]}</h2><canvas class="pair" id="pair${i}" width="960" height="300" aria-label="Stored original and actual received frame"></canvas><div class="metrics" id="metrics${i}"></div>`;$('videos').append(box)}
-const observer=new IntersectionObserver(entries=>{for(const e of entries)onScreen[Number(e.target.id.replace('pair',''))]=e.isIntersecting&&e.intersectionRatio>=.6},{threshold:[0,.6,1]});for(let i=1;i<=3;i++)observer.observe($('pair'+i));
-function reset(id){run=id;for(let i=1;i<=3;i++){const c=$('pair'+i).getContext('2d');c.fillStyle='#0a192a';c.fillRect(0,0,960,300);$('metrics'+i).replaceChildren();if(latest?.active_streams&&!latest.active_streams.includes(i)){metric($('metrics'+i),'Participation','Isolated / no traffic');}}for(let i=1;i<=3;i++)players[i]={seq:-1,busy:false,drawn:0,visible:0,hidden:0,events:0,freeze:0,longest:0,open:0,first:null,last:null,start:null,sample:0,ended:false};}
-function metric(parent,title,value){const d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');s.textContent=title;b.textContent=value;d.append(s,b);parent.append(d)}
-function sumObserved(values,ids){return ids.every(i=>values[i-1]!==null&&values[i-1]!==undefined)?ids.reduce((a,i)=>a+values[i-1],0):null}
-function plot(id,history,allocation=false){const c=$(id),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);if(!history.length)return;const end=Math.max(30,history.at(-1).elapsed_s+1),start=Math.max(0,end-65),top=allocation?10:12;
-x.font='16px system-ui';for(let n=0;n<=top;n+=2){let y=h-28-n/top*(h-50);x.strokeStyle='#29415a';x.beginPath();x.moveTo(38,y);x.lineTo(w-12,y);x.stroke();x.fillStyle='#9eb2c9';x.fillText(n,8,y+5)}
-function line(color,dash,get,offset=0){x.strokeStyle=color;x.setLineDash(dash);x.lineWidth=3;x.beginPath();let active=false;for(const r of history){const v=get(r);if(v===null||v===undefined){active=false;continue}let px=38+(r.elapsed_s+offset-start)/(end-start)*(w-50),py=h-28-Math.max(0,Math.min(top,v))/top*(h-50);active?x.lineTo(px,py):x.moveTo(px,py);active=true}x.stroke()}
-if(allocation){for(let i=0;i<3;i++){line(colors[i],[],r=>r.telemetry?.budgets_mbps?.[['command','sensor','bulk'][i]]);line(colors[i],[5,5],r=>r.requested_floors_mbps[i])}}else{line('#62dfc4',[],r=>sumObserved(r.nominal_demand_mbps,r.active_streams||[1,2,3]));line('#8eaff8',[],r=>r.received_mbps.reduce((a,v)=>a+(v||0),0));line('#eecb79',[6,5],r=>sumObserved(r.forecast_mbps,r.active_streams||[1,2,3]),1);line('#e99eaf',[],r=>r.emitted_mbps?r.emitted_mbps.reduce((a,v)=>a+(v||0),0):null);line('#c59af4',[],r=>r.capacity_mbps)}x.setLineDash([]);x.fillStyle='#9eb2c9';x.fillText(allocation?'Applied floors: Pi1 / Pi2 / Pi3 (dashed=requested)':'Demand / emitted / received / forecast / cap',45,20);x.fillText('Recent elapsed time →',w-220,h-5)}
-function link(text,url,parent){const a=document.createElement('a');a.textContent=text;a.href=url;a.target='_blank';a.rel='noopener';parent.append(a)}
-async function refresh(){try{const s=await(await fetch('/api/challenge/status',{cache:'no-store'})).json();latest=s;if(s.run_id&&run!==s.run_id)reset(s.run_id);const active=s.job?.state==='running',rows=s.receiver?.streams||[],history=s.history||[],last=history.at(-1);$('nodes').replaceChildren();for(const n of s.nodes||[]){const d=document.createElement('div');d.className='node';const dot=document.createElement('span');dot.className='dot'+(s.ssh_check_age_s<20?(n.connected?' good':' bad'):'');d.append(dot,document.createTextNode(n.device_id+' · '+(s.ssh_check_age_s>=20?'stale':n.connected?'SSH connected':'SSH disconnected')+(n.current_flags?' · POWER/THROTTLE WARNING':'')+(n.temperature?' · '+n.temperature.replace('temp=',''):'')));$('nodes').append(d)}
-$('evaluation').textContent=s.model_evaluation?'Unfamiliar held-out traffic: ML MAE '+fmt(s.model_evaluation.test.model_mae_mbps)+' Mbit/s; persistence '+fmt(s.model_evaluation.test.persistence_mae_mbps)+' Mbit/s. '+(s.model_evaluation.test.model_mae_mbps<s.model_evaluation.test.persistence_mae_mbps?'Prediction error was lower in this small pilot; delivery benefit still requires comparison.':'ML did not beat persistence on this test. Reactive remains the default.'):'Challenge model collection/training is not yet available.';$('phase').textContent=s.phase;$('message').textContent=!s.run_controls_enabled?'Restart dashboard with -EnableRuns to enable experiments.':s.external_run_active?'An external experiment is active.':!s.ready&&!active?'Waiting for verified connections and clear current power flags.':s.job?.state==='failed'?s.job.message:s.message||'';const selected=$('sources').value.split(',').map(Number),needed=[...selected,4].map(i=>'nextgen-pi'+i),selectedReady=s.ssh_check_age_s<20&&needed.every(id=>(s.nodes||[]).some(n=>n.device_id===id&&n.connected&&n.current_flags===0));$('topology').textContent=(s.active_streams||selected).length===2?'Degraded mode: Pi3 sends no traffic. These are two-generator + controller results, not full three-generator acceptance.':'Three independent generator Pis + controller.';const allow=selectedReady&&s.run_controls_enabled&&!active&&!s.external_run_active&&!s.hardware_busy&&s.assets_available;$('start').disabled=!allow||($('policy').value==='ml'&&!s.challenge_model_available);$('compare').disabled=!allow||!s.challenge_model_available;$('cancel').disabled=!(active&&s.job?.profile==='challenge_compare');for(const id of ['sources','scenario','workload','policy','duration','seed'])$(id).disabled=active;$('mloption').disabled=!s.challenge_model_available;
-const live=s.active&&s.phase==='streaming';if(s.receiver?.playback_active&&live)windowEnd=performance.now()+Math.max(0,s.duration_s+.5-s.receiver.elapsed_s)*1000;$('cap').textContent=last?fmt(last.capacity_mbps,live?' Mbit/s':' Mbit/s · last run'):'—';$('demand').textContent=live&&last?fmt(sumObserved(last.nominal_demand_mbps,s.active_streams||[1,2,3]),' Mbit/s'):'Historical / idle';$('emitted').textContent=live?fmt(rows.every(r=>r.emitted_mbps!==null)?rows.reduce((a,r)=>a+r.emitted_mbps,0):null,' Mbit/s'):'Historical / idle';$('received').textContent=live?fmt(rows.reduce((a,r)=>a+r.received_mbps,0),' Mbit/s'):'Historical / idle';$('forecast').textContent=last?'Forecast shown: '+last.forecast_type+'. '+(last.planned_feedback_outage?'Planned control outage: sender timeouts and controller fallback are being exercised.':''):'ML predicts nominal application demand, not physical network capacity.';if(s.suite_progress)$('message').textContent+=' · comparison '+s.suite_progress.run_number+'/'+s.suite_progress.total_runs;
-plot('loadplot',history);plot('floorplot',history,true);for(const r of rows){const box=$('metrics'+r.stream_id),p=players[r.stream_id],f=s.final?.streams?.find(x=>x.stream_id===r.stream_id);box.replaceChildren();metric(box,'Application',live?r.application_state:s.phase);metric(box,'Source / received quality',(r.source_quality??'—')+' / '+r.quality);metric(box,'Applied bandwidth floor',fmt(last?.telemetry?.budgets_mbps?.[['command','sensor','bulk'][r.stream_id-1]],' Mbit/s'));metric(box,'Complete frames',r.complete_frames);metric(box,'Receiver arrival rate',live?fmt(r.receiver_fps,' frames/s'):'Completed');metric(box,'Browser drawn frames',p?.drawn??0);metric(box,'Browser visible average',p&&p.visible>0?fmt(p.drawn/(p.visible/1000),' frames/s'):'—');metric(box,'Browser freeze / events',p&&p.visible>0?fmt(p.freeze/1000,'s')+' / '+p.events:'Not observed');metric(box,'Missing sent frames',f?f.missing_frames+' / '+f.sent_frames:'Final after reconciliation');metric(box,'Intentional source skips',f?f.intentional_skips:r.source_report?.intentional_skips??'—');metric(box,'Whole-frame ACK p95',fmt(f?.frame_ack_rtt_p95_ms??r.source_report?.frame_ack_rtt_p95_ms,' ms'));metric(box,'Sent-frame loss',f?fmt(f.frame_loss_fraction*100,'%'):'Final after reconciliation')}
-$('reportlinks').replaceChildren();if(s.run_id&&s.report_available){link(s.phase==='failed'?'Open excluded-attempt report':'Open saved experiment report','/challenge/report/'+s.run_id+'/report.html',$('reportlinks'));link('Metrics JSON','/challenge/report/'+s.run_id+'/metrics.json',$('reportlinks'))}for(const r of s.recent_reports||[])if(r.run_id!==s.run_id)link((r.accepted?'Saved: ':'Excluded: ')+r.run_id,r.url,$('reportlinks'));for(const r of s.recent_comparisons||[])if(r.suite_id!==s.comparison?.suite_id)link('Policy comparison '+r.accepted_runs+'/'+r.planned_runs+' · '+r.suite_id,r.url,$('reportlinks'));if(s.comparison){link('Open policy comparison',s.comparison.report_url,$('reportlinks'));link('Download comparison CSV','/challenge/comparison/'+s.comparison.suite_id+'/comparison.csv',$('reportlinks'))}$('error').textContent='';
-}catch(e){$('error').textContent='Dashboard unavailable: '+e.message;$('start').disabled=true;$('compare').disabled=true}}
-$('cancel').onclick=async()=>{try{const r=await fetch('/api/challenge/cancel',{method:'POST',headers:{'Content-Type':'application/json','X-Lab-Token':latest.csrf_token},body:'{}'});if(!r.ok)throw Error('Could not request stop');$('message').textContent='Will stop after the current bounded run; saved results are kept.'}catch(e){$('error').textContent=e.message}};
-async function start(compare=false){$('error').textContent='';try{const body=compare?{profile:'challenge_compare',policy:'ml',duration_s:Number($('duration').value),active_streams:$('sources').value.split(',').map(Number)}:{profile:'challenge',policy:$('policy').value,duration_s:Number($('duration').value),scenario:$('scenario').value,workload:$('workload').value,seed:Number($('seed').value),active_streams:$('sources').value.split(',').map(Number)};const r=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json','X-Lab-Token':latest.csrf_token},body:JSON.stringify(body)});if(!r.ok)throw Error((await r.json()).error);await refresh()}catch(e){$('error').textContent=e.message}}
-$('start').onclick=()=>start(false);$('compare').onclick=()=>start(true);$('policy').onchange=refresh;$('sources').onchange=refresh;
-async function post(p,i){if(!run||!latest?.csrf_token)return;const value={measurement_version:2,run_id:run,client_id:client,stream_id:i,sample_seq:p.sample++,frames_drawn:p.drawn,visible_ms:p.visible,hidden_ms:p.hidden,freeze_events:p.events,freeze_total_ms:p.freeze,longest_freeze_ms:p.longest,startup_ms:p.first===null?null:p.first-p.start};try{await fetch('/api/challenge/browser',{method:'POST',headers:{'Content-Type':'application/json','X-Lab-Token':latest.csrf_token},body:JSON.stringify(value)})}catch(e){}}
-let lastTick=performance.now();setInterval(()=>{const now=performance.now(),dt=Math.max(0,now-lastTick);lastTick=now;for(let i=1;i<=3;i++){const p=players[i];if(!p||!latest?.receiver?.streams?.some(r=>r.stream_id===i))continue;const active=latest?.receiver?.playback_active&&latest?.phase==='streaming'&&now<windowEnd;if(active){if(document.visibilityState==='visible'&&onScreen[i]){if(p.start===null)p.start=now;p.visible+=dt;if(p.last!==null&&now-p.last>500){if(!p.open){p.events++;p.open=1}p.freeze+=dt;p.longest=Math.max(p.longest,now-p.last-500)}}else{p.hidden+=dt;if(p.first!==null)p.last=now;p.open=0}}else if(p.start!==null&&!p.ended){p.ended=true;post(p,i)}}},50);
-async function draw(i){const p=players[i],id=run;if(p&&latest?.phase!=='streaming'&&p.seq>=(latest?.receiver?.streams?.find(r=>r.stream_id===i)?.latest_seq??-1))return;if(!p||p.busy||!latest?.receiver?.streams?.some(r=>r.stream_id===i)||document.visibilityState!=='visible'||!onScreen[i])return;p.busy=true;try{const r=await fetch('/api/challenge/frame/'+i+'?run_id='+encodeURIComponent(id)+'&after='+p.seq,{cache:'no-store'});if(r.status===204||!r.ok)return;const seq=Number(r.headers.get('X-Frame-Seq')),index=Number(r.headers.get('X-Source-Index')),q=Number(r.headers.get('X-Quality-Level'));if(r.headers.get('X-Run-ID')!==id||seq<=p.seq)return;const received=await createImageBitmap(await r.blob()),reference=await createImageBitmap(await(await fetch('/api/challenge/reference/'+i+'/'+index)).blob());await new Promise(resolve=>requestAnimationFrame(()=>{if(run===id&&document.visibilityState==='visible'){const c=$('pair'+i).getContext('2d');c.fillStyle='#0a192a';c.fillRect(0,0,960,300);c.fillStyle='#b6cce0';c.font='16px system-ui';c.fillText('STORED ORIGINAL / reference frame '+index,12,22);c.fillText('RECEIVED / seq '+seq+' / quality '+q,492,22);c.drawImage(reference,0,30,480,270);c.drawImage(received,480,30,480,270);p.seq=seq;const now=performance.now();if(latest?.receiver?.playback_active&&latest?.phase==='streaming'&&onScreen[i]&&now<windowEnd){if(p.start===null)p.start=now;p.drawn++;if(p.first===null)p.first=now;p.last=now;p.open=0}}resolve()}));received.close();reference.close()}catch(e){}finally{p.busy=false}}
-setInterval(()=>{for(let i=1;i<=3;i++)draw(i)},80);setInterval(()=>{for(let i=1;i<=3;i++)if(players[i]&&players[i].start!==null&&!players[i].ended)post(players[i],i)},1000);refresh();setInterval(refresh,500);
-</script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>NextGen · Network Challenge</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #081322;
+      --panel: #122339;
+      --line: #2a4059;
+      --text: #e7eff7;
+      --muted: #9eb2c9;
+      --teal: #62dfc4;
+      --gold: #f2c878;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 80% 0, #16314a 0, transparent 48%), var(--bg);
+      color: var(--text);
+      font:
+        15px/1.55 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1400px;
+      margin: auto;
+      padding: 32px 24px 60px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      color: var(--teal);
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      line-height: 1.1;
+      margin: 12px 0;
+    }
+    h2 {
+      font-size: 21px;
+      margin: 0 0 15px;
+    }
+    p {
+      color: var(--muted);
+    }
+    a {
+      color: var(--teal);
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      margin: 20px 0;
+    }
+    .card {
+      background: linear-gradient(140deg, #162b43, #102136);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+      margin: 18px 0;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: end;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    select,
+    input {
+      border: 1px solid #3c5672;
+      border-radius: 9px;
+      background: #213b55;
+      color: var(--text);
+      padding: 12px;
+      font-size: 14px;
+      max-width: 100%;
+    }
+    input {
+      width: 85px;
+    }
+    button {
+      cursor: pointer;
+      background: var(--teal);
+      color: #062c28;
+      border: 0;
+      border-radius: 9px;
+      padding: 14px 22px;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    button.secondary {
+      background: #253c56;
+      color: var(--text);
+      border: 1px solid #46627d;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .nodes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .node {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 9px 13px;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: #d6ad5d;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+    .dot.good {
+      background: #5cdaa7;
+    }
+    .dot.bad {
+      background: #f18389;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+    .kpi {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .kpi small {
+      display: block;
+      color: var(--muted);
+    }
+    .kpi strong {
+      display: block;
+      font-size: 27px;
+      color: #fff;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 13px;
+      margin: 14px 0;
+    }
+    .plots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .plot {
+      background: #0b1b2d;
+      width: 100%;
+      height: 220px;
+      border-radius: 10px;
+    }
+    .videos {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .video {
+      margin: 0;
+      padding: 18px;
+      min-width: 0;
+    }
+    .pair {
+      width: 100%;
+      height: auto;
+      background: #0a192a;
+      border-radius: 9px;
+      aspect-ratio: 960/300;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 15px;
+    }
+    .metrics small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .metrics b {
+      font-size: 16px;
+    }
+    .pill {
+      display: inline-block;
+      border: 1px solid #47617c;
+      border-radius: 20px;
+      padding: 5px 12px;
+      margin-right: 10px;
+      color: var(--gold);
+    }
+    #error {
+      color: #ff9da2;
+    }
+    #reportlinks {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    td,
+    th {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    details {
+      margin-top: 20px;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--teal);
+    }
+    @media (max-width: 1000px) {
+      .videos {
+        grid-template-columns: 1fr;
+      }
+      .kpis {
+        grid-template-columns: 1fr 1fr;
+      }
+      .plots {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 500px) {
+      main {
+        padding: 22px 14px;
+      }
+      .card {
+        padding: 17px;
+      }
+      .kpis {
+        grid-template-columns: 1fr 1fr;
+      }
+      .kpi strong {
+        font-size: 22px;
+      }
+    }</style
+  ><style>
+    body,
+    body.legacy {
+      margin: 0;
+      max-width: none;
+      padding: 0;
+      background: #090e18;
+      color: #f1f5ff;
+      font:
+        14px/1.5 "Segoe UI",
+        Arial,
+        sans-serif;
+      --muted: #98a7bc;
+      --line: #253144;
+      --teal: #60e5c7;
+    }
+    main,
+    .wrap {
+      width: min(92%, 1340px);
+      padding: 0;
+      margin: auto;
+    }
+    main {
+      padding-bottom: 52px;
+    }
+    .lab-nav {
+      background: #0d1421;
+      border-bottom: 1px solid #212b3b;
+    }
+    .wrap,
+    .brand,
+    .lab-nav nav,
+    .lab-nav nav a,
+    .local,
+    .map-row,
+    .heading,
+    .key,
+    .run-summary,
+    .archive,
+    h2,
+    .kpi small,
+    button:not([hidden]) {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ico {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      flex: none;
+    }
+    .lab-nav a,
+    .archive,
+    .run-summary a {
+      text-decoration: none;
+    }
+    .brand {
+      font-size: 21px;
+      font-weight: 700;
+      color: white;
+      letter-spacing: -0.7px;
+      gap: 5px;
+    }
+    .brand span {
+      color: var(--teal);
+    }
+    .wrap {
+      justify-content: space-between;
+    }
+    .lab-nav nav {
+      margin: 0;
+      gap: 32px;
+    }
+    .lab-nav nav a {
+      color: #9caac0;
+      height: 72px;
+      border-bottom: 2px solid transparent;
+      font-weight: 500;
+    }
+    .lab-nav a.current,
+    .lab-nav nav a:hover {
+      color: var(--teal);
+      border-color: currentColor;
+    }
+    .local {
+      color: #abb7cc;
+      font-size: 13px;
+    }
+    .heading,
+    .run-summary {
+      justify-content: space-between;
+    }
+    .heading {
+      margin: 32px 0 25px;
+    }
+    h1 {
+      font-size: 34px;
+      letter-spacing: -1.2px;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .heading p {
+      margin: 7px 0 0;
+      font-size: 15px;
+    }
+    .card,
+    .kpi,
+    .legacy section {
+      background: #101927;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .archive,
+    .square,
+    button.secondary {
+      background: #162131;
+      border: 1px solid #303e52;
+      color: #e4edf9;
+      padding: 10px 15px;
+      border-radius: 9px;
+      font-size: 13px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 368px;
+      gap: 20px;
+    }
+    .layout .card {
+      margin: 0;
+      min-width: 0;
+    }
+    h2 {
+      font-size: 18px;
+      letter-spacing: -0.35px;
+      margin: 0 0 18px;
+    }
+    h2 .ico {
+      color: var(--teal);
+      width: 20px;
+      height: 20px;
+    }
+    .scene {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 46%, #12304380, transparent 63%), #0e1827;
+    }
+    .scene:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(#7faad447 0.85px, transparent 1px) center/19px
+        19px;
+      mask-image: linear-gradient(transparent, #000 26%, #000 78%, transparent);
+      pointer-events: none;
+    }
+    .map-row h2 {
+      margin: 0 auto 0 0;
+    }
+    .square {
+      padding: 8px;
+      color: #b3c1d6;
+    }
+    .square .ico {
+      width: 16px;
+      height: 16px;
+    }
+    #stage {
+      position: relative;
+      flex: 1;
+      min-height: 320px;
+    }
+    #stage svg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+    }
+    .key {
+      gap: 21px;
+      color: #b4c2d5;
+      font-size: 12px;
+    }
+    .key span:before {
+      content: "";
+      display: inline-block;
+      width: 20px;
+      border-top: 2px solid #64e9d0;
+      vertical-align: middle;
+      margin-right: 7px;
+    }
+    .key span:nth-child(2):before {
+      border-color: #82a7ff;
+    }
+    .key span:nth-child(3):before {
+      border-top: dashed 2px #64748b;
+    }
+    .pill {
+      margin: 0 0 0 auto;
+      font-size: 12px;
+      font-weight: 500;
+      color: #bbcadf;
+      background: #1a283a;
+      border-color: #30425a;
+      text-transform: capitalize;
+    }
+    .setup .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .setup label {
+      min-width: 0;
+      color: #b2c0d3;
+      gap: 5px;
+    }
+    .setup label:nth-child(-n + 4),
+    .setup button {
+      grid-column: 1/-1;
+    }
+    .setup select,
+    .setup input {
+      background: #0b1320;
+      border: 1px solid #303e52;
+      width: 100%;
+      height: 39px;
+      padding: 0 10px;
+      font:
+        14px "Segoe UI",
+        Arial,
+        sans-serif;
+      border-radius: 7px;
+    }
+    button:not([hidden]) {
+      justify-content: center;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.63;
+      cursor: not-allowed;
+    }
+    button:not(:disabled):hover,
+    .archive:hover {
+      filter: brightness(1.22);
+    }
+    #start {
+      margin-top: 5px;
+      background: #5de6c4;
+      padding: 12px;
+    }
+    #start .ico {
+      fill: currentColor;
+    }
+    .run-summary {
+      margin: 15px 2px 20px;
+      color: #a7b7cf;
+      font-size: 13px;
+    }
+    .run-summary a {
+      flex: none;
+    }
+    #error:not(:empty) {
+      margin-top: 14px;
+    }
+    .kpi {
+      padding: 18px;
+    }
+    .kpi small {
+      font-size: 14px;
+      color: #c6d2e5;
+    }
+    .kpi .ico {
+      background: #1d304e;
+      color: #8db9ff;
+      padding: 7px;
+      width: 33px;
+      height: 33px;
+      border-radius: 9px;
+    }
+    .kpi:nth-child(2) .ico {
+      color: #c6a2ff;
+      background: #2e2647;
+    }
+    .kpi:nth-child(3) .ico {
+      color: #ffc77d;
+      background: #382e26;
+    }
+    .kpi:last-child .ico {
+      color: #57e8c3;
+      background: #123a39;
+    }
+    .kpi strong {
+      font-size: 21px;
+      margin: 9px 0;
+    }
+    #cancel:disabled,
+    #reportlinks:empty {
+      display: none;
+    }
+    #reports:has(#reportlinks:empty):after {
+      content: "Saved reports will appear here after a run.";
+      color: var(--muted);
+    }
+    #hardware .nodes {
+      margin-top: 18px;
+    }
+    #reportlinks,
+    .video {
+      overflow-wrap: anywhere;
+    }
+    .legacy .eyebrow {
+      display: none;
+    }
+    .legacy header {
+      margin-top: 30px;
+    }
+    .legacy a {
+      color: var(--teal);
+    }
+    .legacy .brand {
+      color: white;
+    }
+    .scene.big {
+      position: fixed;
+      inset: 3%;
+      z-index: 20;
+      box-shadow: 0 0 0 100vmax #020712ed;
+    }
+    @media (max-width: 1020px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .scene {
+        min-height: 490px;
+      }
+      .setup label:nth-child(-n + 4),
+      .setup button {
+        grid-column: auto;
+      }
+      .setup #start {
+        margin: 0;
+      }
+      .local {
+        display: none;
+      }
+      .kpis {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 680px) {
+      .wrap {
+        flex-direction: column;
+        padding-top: 13px;
+        gap: 4px;
+      }
+      .lab-nav nav {
+        gap: 19px;
+      }
+      .lab-nav nav a {
+        height: 45px;
+        font-size: 13px;
+        gap: 5px;
+      }
+      .heading {
+        margin: 22px 0 18px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      .heading p {
+        font-size: 14px;
+      }
+      .archive {
+        display: none;
+      }
+      .layout .card,
+      .kpi {
+        padding: 14px;
+      }
+      .scene {
+        min-height: 0;
+      }
+      #stage {
+        min-height: 0;
+        flex: auto;
+        aspect-ratio: 1.1;
+      }
+      .big #stage {
+        flex: 1;
+      }
+      .setup label:nth-child(-n + 4),
+      .setup button {
+        grid-column: 1/-1;
+      }
+      .key {
+        gap: 9px;
+        font-size: 11px;
+      }
+      .key span:before {
+        width: 11px;
+        margin-right: 4px;
+      }
+      .map-row h2 {
+        font-size: 16px;
+      }
+      .map-row {
+        gap: 6px;
+      }
+      .run-summary {
+        align-items: start;
+        flex-direction: column;
+      }
+      .kpis {
+        gap: 10px;
+      }
+      .kpi small {
+        font-size: 12px;
+        gap: 5px;
+      }
+      .kpi strong {
+        font-size: 16px;
+      }
+      .kpi {
+        min-width: 0;
+      }
+      .kpi .ico {
+        padding: 5px;
+        width: 25px;
+        height: 25px;
+      }
+      .legacy header {
+        flex-wrap: wrap;
+      }
+      .legacy main {
+        overflow-wrap: anywhere;
+      }
+      .legacy section {
+        overflow: auto;
+      }
+    }
+
+    #stage svg {
+      transition: transform 0.3s ease-out;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #stage svg {
+        transition: none;
+      }
+    }
+    .legacy .path {
+      margin-top: 18px;
+    }
+    @media (max-width: 680px) {
+      .legacy .path {
+        flex-direction: column;
+      }
+      .legacy .node {
+        text-align: center;
+      }
+      .legacy .connections {
+        grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+      }
+    }
+  </style>
+  <div class="lab-nav">
+    <div class="wrap">
+      <a class="brand" href="/"
+        ><svg width="34" height="34" viewBox="0 0 40 40">
+          <path fill="#62efcd" d="M2 29L12 6h8L10 29zm11 0L23 6h8L21 29z" />
+          <path fill="#39acc5" d="M21 29l7-16 10 21h-9l-3-6-2 5z" /></svg
+        >NextGen <span>Lab</span></a
+      >
+      <nav>
+        <a class="current" href="/"
+          ><svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+            <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg
+          >Challenge</a
+        ><a class="" href="/video"
+          ><svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+            <path d="M3 5h12v14H3zM15 10l6-4v12l-6-4" /></svg
+          >Video lab</a
+        ><a class="" href="/traffic"
+          ><svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+            <path d="M2 12h5l3-9 4 18 3-9h5" /></svg
+          >Traffic lab</a
+        >
+      </nav>
+      <div class="local">
+        <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+          <path d="M3 4h18v13H3zM12 17v4m-4 0h8" />
+        </svg>
+        Local workspace
+      </div>
+    </div>
+  </div>
+  <main>
+    <div class="heading">
+      <div>
+        <h1>Network challenge</h1>
+        <p>Configure a video experiment and track bandwidth across your lab.</p>
+      </div>
+      <a class="archive" href="#reports"
+        ><svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+          <path d="M5 3h10l4 4v14H5zM9 11h6m-6 4h5" /></svg
+        >Run reports</a
+      >
+    </div>
+    <div class="layout">
+      <section class="card scene" id="scene">
+        <div class="map-row">
+          <h2>
+            <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+              <path
+                d="M9 3h6v6H9zM3 16h6v5H3zM15 16h6v5h-6zM12 9v4M6 16v-3h12v3"
+              /></svg
+            >Network topology
+          </h2>
+          <button class="square" id="motion" aria-label="Pause animation">
+            <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+              <path d="M8 5v14M16 5v14" />
+            </svg></button
+          ><button class="square" id="expand" aria-label="Expand topology">
+            <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+              <path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" />
+            </svg>
+          </button>
+        </div>
+        <div id="stage"></div>
+        <div class="key">
+          <span>Wi-Fi</span><span>Ethernet</span><span>Isolated</span
+          ><strong class="pill" id="phase">Checking</strong>
+        </div>
+      </section>
+      <section class="card setup">
+        <h2>
+          <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+            <path
+              d="M3 6h4m4 0h10M3 17h10m4 0h4M7 4h4v4H7zM13 15h4v4h-4z"
+            /></svg
+          >Experiment setup
+        </h2>
+        <div class="controls">
+          <label
+            >Generators<select id="sources">
+              <option value="1,2">Pi1 + Pi2 (Pi3 isolated)</option>
+              <option value="1,2,3">All three generators</option>
+            </select></label
+          ><label
+            >Link scenario<select id="scenario">
+              <option value="capacity_drop">
+                Link squeeze · 10 → 4.5 → 10 Mbps
+              </option>
+              <option value="busy_link">Busy link · 10 → 3.5 → 7</option>
+              <option value="recovery">
+                Recovery · source pause + feedback outage
+              </option>
+              <option value="steady">Steady · 10 Mbit/s</option>
+            </select></label
+          ><label
+            >Input pattern<select id="workload">
+              <option value="waves">Smooth waves</option>
+              <option value="bursts">Seeded bursts</option>
+              <option value="steps">Sudden steps</option>
+              <option value="surprise">Unfamiliar fast changes</option>
+            </select></label
+          ><label
+            >Allocation policy<select id="policy">
+              <option value="reactive">Reactive · latest demand</option>
+              <option value="fixed">Fixed · equal floors</option>
+              <option value="ml" id="mloption">
+                ML · experimental demand forecast
+              </option>
+            </select></label
+          ><label
+            >Duration<select id="duration">
+              <option value="30">30 seconds</option>
+              <option value="36">36 seconds</option>
+              <option value="60">60 seconds</option>
+            </select></label
+          ><label
+            >Seed<input
+              id="seed"
+              type="number"
+              min="0"
+              max="100000"
+              value="17" /></label
+          ><button id="start" disabled>
+            <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+              <path d="M6 4l13 8-13 8z" /></svg
+            >Start challenge</button
+          ><button class="secondary" id="compare" disabled>
+            <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+              <path d="M4 20v-7M11 20V4M18 20V9" /></svg
+            >Compare policies · 18 runs</button
+          ><button class="secondary" id="cancel" disabled>
+            Finish current run &amp; stop suite
+          </button>
+        </div>
+      </section>
+    </div>
+    <div id="error" role="alert"></div>
+    <div class="run-summary">
+      <span id="message" role="status">Checking hardware…</span
+      ><a href="#hardware">Device details ↓</a>
+    </div>
+    <div class="kpis">
+      <div class="kpi">
+        <small
+          ><svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+            <path d="M3 18a10 10 0 1 1 18 0M12 15l5-6" /></svg
+          >Link capacity</small
+        ><strong id="cap">—</strong
+        ><span class="hint">A controlled cap, not measured Wi-Fi capacity</span>
+      </div>
+      <div class="kpi">
+        <small
+          ><svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+            <path d="M2 12h5l3-9 4 18 3-9h5" /></svg
+          >Video demand</small
+        ><strong id="demand">—</strong
+        ><span class="hint"
+          >Source input counters before quality reduction</span
+        >
+      </div>
+      <div class="kpi">
+        <small
+          ><svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+            <path d="M12 20V4m-6 6 6-6 6 6M4 20h16" /></svg
+          >Emitted load</small
+        ><strong id="emitted">—</strong
+        ><span class="hint">Source datagrams + estimated wire overhead</span>
+      </div>
+      <div class="kpi">
+        <small
+          ><svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+            <path d="M12 3v14m-6-6 6 6 6-6M4 21h16" /></svg
+          >Received load</small
+        ><strong id="received">—</strong
+        ><span class="hint">Receiver-local one-second observations</span>
+      </div>
+    </div>
+
+    <details class="card" id="hardware">
+      <summary>Device status &amp; experiment details</summary>
+      <div class="nodes" id="nodes"></div>
+      <p id="evaluation" class="hint"></p>
+      <p id="topology" class="hint"></p>
+      <p class="hint">
+        All policies use the same sender quality/fps adaptation and
+        equal-priority traffic classes. The comparison runs 18 bounded
+        experiments: 2 scenarios × 3 paired seeds × 3 policies, with balanced
+        policy order. Preparation and collection add time. Recovery pauses one
+        application and suppresses control messages; it does not unplug a board
+        or Wi-Fi.
+      </p>
+    </details>
+    <section class="card" id="reports">
+      <h2>
+        <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+          <path d="M5 3h10l4 4v14H5zM9 11h6m-6 4h5" /></svg
+        >Run reports
+      </h2>
+      <div id="reportlinks"></div>
+    </section>
+    <section class="card">
+      <h2>Bandwidth over time</h2>
+      <div class="legend">
+        <span style="color: #62dfc4">● Demand / Pi1 floor</span
+        ><span style="color: #8eaff8">● Received / Pi2 floor</span
+        ><span style="color: #eecb79">● Forecast / Pi3 floor</span
+        ><span style="color: #c59af4">● Configured cap</span
+        ><span style="color: #e99eaf">● Actually emitted</span>
+      </div>
+      <div class="plots">
+        <canvas id="loadplot" class="plot" width="800" height="280"></canvas
+        ><canvas id="floorplot" class="plot" width="800" height="280"></canvas>
+      </div>
+      <p class="hint" id="forecast">
+        Waiting for observations. The ML forecasts application demand; it does
+        not predict physical network capacity.
+      </p>
+    </section>
+    <div id="videos" class="videos"></div>
+    <section class="card">
+      <h2>Read the measurements correctly</h2>
+      <p>
+        The left image is the stored original for the same source-frame index as
+        the received image on the right. This synchronised comparison makes
+        codec quality visible; delivery gaps and skipped frames are reported
+        separately. A received frame must hash-match its selected quality
+        variant. Quality3 uses the original JPEG;2 uses480×270/q55;1
+        uses360×202/q40;0 uses240×135/q30.
+      </p>
+      <p>
+        Intentional source skips reduce traffic; missing sent frames represent
+        delivery failure. Codec PSNR excludes missing frames, so it cannot
+        summarise overall viewing quality alone. Receiver arrival gaps,
+        whole-frame ACK RTT and observed browser canvas freezes are different
+        measurements. No cross-device clock subtraction is used to claim one-way
+        latency.
+      </p>
+      <details>
+        <summary>Browser timing and experiment limits</summary>
+        <p>
+          Browser counters advance only after a newly received frame sequence is
+          decoded and drawn in requestAnimationFrame while at least 60% of that
+          canvas is within the viewport and the document is visible. A freeze is
+          time beyond 500ms without a new drawn frame after startup, within the
+          observed active window. Off-screen/background time is tracked
+          separately; startup is not counted as a freeze. The local preview and
+          polling add CPU/management load. Headless runs have no browser
+          playback measurements, and none are invented. This is a
+          generated-video JPEG/UDP prototype with no audio; the comparison is an
+          engineering pilot, not proof of industry-wide ML superiority.
+        </p>
+      </details>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      fmt = (v, u = "") =>
+        v === null || v === undefined ? "—" : Number(v).toFixed(2) + u,
+      colors = ["#62dfc4", "#8eaff8", "#eecb79"];
+    let latest = null,
+      run = null,
+      busy = false,
+      referenceCache = new Map(),
+      windowEnd = 0;
+    const client = crypto.randomUUID(),
+      players = {},
+      onScreen = {};
+    for (let i = 1; i <= 3; i++) {
+      const box = document.createElement("section");
+      box.className = "card video";
+      box.innerHTML = `<h2>Pi${i} · ${["Campus road", "Energy courtyard", "Warehouse conveyor"][i - 1]}</h2><canvas class="pair" id="pair${i}" width="960" height="300" aria-label="Stored original and actual received frame"></canvas><div class="metrics" id="metrics${i}"></div>`;
+      $("videos").append(box);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries)
+          onScreen[Number(e.target.id.replace("pair", ""))] =
+            e.isIntersecting && e.intersectionRatio >= 0.6;
+      },
+      { threshold: [0, 0.6, 1] },
+    );
+    for (let i = 1; i <= 3; i++) observer.observe($("pair" + i));
+    function reset(id) {
+      run = id;
+      for (let i = 1; i <= 3; i++) {
+        const c = $("pair" + i).getContext("2d");
+        c.fillStyle = "#0a192a";
+        c.fillRect(0, 0, 960, 300);
+        $("metrics" + i).replaceChildren();
+        if (latest?.active_streams && !latest.active_streams.includes(i)) {
+          metric($("metrics" + i), "Participation", "Isolated / no traffic");
+        }
+      }
+      for (let i = 1; i <= 3; i++)
+        players[i] = {
+          seq: -1,
+          busy: false,
+          drawn: 0,
+          visible: 0,
+          hidden: 0,
+          events: 0,
+          freeze: 0,
+          longest: 0,
+          open: 0,
+          first: null,
+          last: null,
+          start: null,
+          sample: 0,
+          ended: false,
+        };
+    }
+    function metric(parent, title, value) {
+      const d = document.createElement("div"),
+        s = document.createElement("small"),
+        b = document.createElement("b");
+      s.textContent = title;
+      b.textContent = value;
+      d.append(s, b);
+      parent.append(d);
+    }
+    function sumObserved(values, ids) {
+      return ids.every(
+        (i) => values[i - 1] !== null && values[i - 1] !== undefined,
+      )
+        ? ids.reduce((a, i) => a + values[i - 1], 0)
+        : null;
+    }
+    function plot(id, history, allocation = false) {
+      const c = $(id),
+        x = c.getContext("2d"),
+        w = c.width,
+        h = c.height;
+      x.clearRect(0, 0, w, h);
+      if (!history.length) return;
+      const end = Math.max(30, history.at(-1).elapsed_s + 1),
+        start = Math.max(0, end - 65),
+        top = allocation ? 10 : 12;
+      x.font = "16px system-ui";
+      for (let n = 0; n <= top; n += 2) {
+        let y = h - 28 - (n / top) * (h - 50);
+        x.strokeStyle = "#29415a";
+        x.beginPath();
+        x.moveTo(38, y);
+        x.lineTo(w - 12, y);
+        x.stroke();
+        x.fillStyle = "#9eb2c9";
+        x.fillText(n, 8, y + 5);
+      }
+      function line(color, dash, get, offset = 0) {
+        x.strokeStyle = color;
+        x.setLineDash(dash);
+        x.lineWidth = 3;
+        x.beginPath();
+        let active = false;
+        for (const r of history) {
+          const v = get(r);
+          if (v === null || v === undefined) {
+            active = false;
+            continue;
+          }
+          let px =
+              38 + ((r.elapsed_s + offset - start) / (end - start)) * (w - 50),
+            py = h - 28 - (Math.max(0, Math.min(top, v)) / top) * (h - 50);
+          active ? x.lineTo(px, py) : x.moveTo(px, py);
+          active = true;
+        }
+        x.stroke();
+      }
+      if (allocation) {
+        for (let i = 0; i < 3; i++) {
+          line(
+            colors[i],
+            [],
+            (r) =>
+              r.telemetry?.budgets_mbps?.[["command", "sensor", "bulk"][i]],
+          );
+          line(colors[i], [5, 5], (r) => r.requested_floors_mbps[i]);
+        }
+      } else {
+        line("#62dfc4", [], (r) =>
+          sumObserved(r.nominal_demand_mbps, r.active_streams || [1, 2, 3]),
+        );
+        line("#8eaff8", [], (r) =>
+          r.received_mbps.reduce((a, v) => a + (v || 0), 0),
+        );
+        line(
+          "#eecb79",
+          [6, 5],
+          (r) => sumObserved(r.forecast_mbps, r.active_streams || [1, 2, 3]),
+          1,
+        );
+        line("#e99eaf", [], (r) =>
+          r.emitted_mbps
+            ? r.emitted_mbps.reduce((a, v) => a + (v || 0), 0)
+            : null,
+        );
+        line("#c59af4", [], (r) => r.capacity_mbps);
+      }
+      x.setLineDash([]);
+      x.fillStyle = "#9eb2c9";
+      x.fillText(
+        allocation
+          ? "Applied floors: Pi1 / Pi2 / Pi3 (dashed=requested)"
+          : "Demand / emitted / received / forecast / cap",
+        45,
+        20,
+      );
+      x.fillText("Recent elapsed time →", w - 220, h - 5);
+    }
+    function link(text, url, parent) {
+      const a = document.createElement("a");
+      a.textContent = text;
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      parent.append(a);
+    }
+    async function refresh() {
+      try {
+        const s = await (
+          await fetch("/api/challenge/status", { cache: "no-store" })
+        ).json();
+        latest = s;
+        if (s.run_id && run !== s.run_id) reset(s.run_id);
+        const active = s.job?.state === "running",
+          rows = s.receiver?.streams || [],
+          history = s.history || [],
+          last = history.at(-1);
+        $("nodes").replaceChildren();
+        for (const n of s.nodes || []) {
+          const d = document.createElement("div");
+          d.className = "node";
+          const dot = document.createElement("span");
+          dot.className =
+            "dot" +
+            (s.ssh_check_age_s < 20 ? (n.connected ? " good" : " bad") : "");
+          d.append(
+            dot,
+            document.createTextNode(
+              n.device_id +
+                " · " +
+                (s.ssh_check_age_s >= 20
+                  ? "stale"
+                  : n.connected
+                    ? "SSH connected"
+                    : "SSH disconnected") +
+                (n.current_flags ? " · POWER/THROTTLE WARNING" : "") +
+                (n.temperature
+                  ? " · " + n.temperature.replace("temp=", "")
+                  : ""),
+            ),
+          );
+          $("nodes").append(d);
+        }
+        $("evaluation").textContent = s.model_evaluation
+          ? "Unfamiliar held-out traffic: ML MAE " +
+            fmt(s.model_evaluation.test.model_mae_mbps) +
+            " Mbit/s; persistence " +
+            fmt(s.model_evaluation.test.persistence_mae_mbps) +
+            " Mbit/s. " +
+            (s.model_evaluation.test.model_mae_mbps <
+            s.model_evaluation.test.persistence_mae_mbps
+              ? "Prediction error was lower in this small pilot; delivery benefit still requires comparison."
+              : "ML did not beat persistence on this test. Reactive remains the default.")
+          : "Challenge model collection/training is not yet available.";
+        $("phase").textContent = s.phase;
+        $("message").textContent = !s.run_controls_enabled
+          ? "Restart dashboard with -EnableRuns to enable experiments."
+          : s.external_run_active
+            ? "An external experiment is active."
+            : !s.ready && !active
+              ? "Waiting for verified connections and clear current power flags."
+              : s.job?.state === "failed"
+                ? s.job.message
+                : s.message || "";
+        const selected = $("sources").value.split(",").map(Number),
+          needed = [...selected, 4].map((i) => "nextgen-pi" + i),
+          selectedReady =
+            s.ssh_check_age_s < 20 &&
+            needed.every((id) =>
+              (s.nodes || []).some(
+                (n) =>
+                  n.device_id === id && n.connected && n.current_flags === 0,
+              ),
+            );
+        $("topology").textContent =
+          (s.active_streams || selected).length === 2
+            ? "Degraded mode: Pi3 sends no traffic. These are two-generator + controller results, not full three-generator acceptance."
+            : "Three independent generator Pis + controller.";
+        const allow =
+          selectedReady &&
+          s.run_controls_enabled &&
+          !active &&
+          !s.external_run_active &&
+          !s.hardware_busy &&
+          s.assets_available;
+        $("start").disabled =
+          !allow ||
+          ($("policy").value === "ml" && !s.challenge_model_available);
+        $("compare").disabled = !allow || !s.challenge_model_available;
+        $("cancel").hidden = $("cancel").disabled = !(
+          active && s.job?.profile === "challenge_compare"
+        );
+        for (const id of [
+          "sources",
+          "scenario",
+          "workload",
+          "policy",
+          "duration",
+          "seed",
+        ])
+          $(id).disabled = active;
+        $("mloption").disabled = !s.challenge_model_available;
+        updateMap(s, selected, active);
+        const live = s.active && s.phase === "streaming";
+        if (s.receiver?.playback_active && live)
+          windowEnd =
+            performance.now() +
+            Math.max(0, s.duration_s + 0.5 - s.receiver.elapsed_s) * 1000;
+        $("cap").textContent = last
+          ? fmt(last.capacity_mbps, live ? " Mbit/s" : " Mbit/s · last run")
+          : "—";
+        $("demand").textContent =
+          live && last
+            ? fmt(
+                sumObserved(
+                  last.nominal_demand_mbps,
+                  s.active_streams || [1, 2, 3],
+                ),
+                " Mbit/s",
+              )
+            : "—";
+        $("emitted").textContent = live
+          ? fmt(
+              rows.every((r) => r.emitted_mbps !== null)
+                ? rows.reduce((a, r) => a + r.emitted_mbps, 0)
+                : null,
+              " Mbit/s",
+            )
+          : "—";
+        $("received").textContent = live
+          ? fmt(
+              rows.reduce((a, r) => a + r.received_mbps, 0),
+              " Mbit/s",
+            )
+          : "—";
+        $("forecast").textContent = last
+          ? "Forecast shown: " +
+            last.forecast_type +
+            ". " +
+            (last.planned_feedback_outage
+              ? "Planned control outage: sender timeouts and controller fallback are being exercised."
+              : "")
+          : "ML predicts nominal application demand, not physical network capacity.";
+        if (s.suite_progress)
+          $("message").textContent +=
+            " · comparison " +
+            s.suite_progress.run_number +
+            "/" +
+            s.suite_progress.total_runs;
+        plot("loadplot", history);
+        plot("floorplot", history, true);
+        for (const r of rows) {
+          const box = $("metrics" + r.stream_id),
+            p = players[r.stream_id],
+            f = s.final?.streams?.find((x) => x.stream_id === r.stream_id);
+          box.replaceChildren();
+          metric(box, "Application", live ? r.application_state : s.phase);
+          metric(
+            box,
+            "Source / received quality",
+            (r.source_quality ?? "—") + " / " + r.quality,
+          );
+          metric(
+            box,
+            "Applied bandwidth floor",
+            fmt(
+              last?.telemetry?.budgets_mbps?.[
+                ["command", "sensor", "bulk"][r.stream_id - 1]
+              ],
+              " Mbit/s",
+            ),
+          );
+          metric(box, "Complete frames", r.complete_frames);
+          metric(
+            box,
+            "Receiver arrival rate",
+            live ? fmt(r.receiver_fps, " frames/s") : "Completed",
+          );
+          metric(box, "Browser drawn frames", p?.drawn ?? 0);
+          metric(
+            box,
+            "Browser visible average",
+            p && p.visible > 0
+              ? fmt(p.drawn / (p.visible / 1000), " frames/s")
+              : "—",
+          );
+          metric(
+            box,
+            "Browser freeze / events",
+            p && p.visible > 0
+              ? fmt(p.freeze / 1000, "s") + " / " + p.events
+              : "Not observed",
+          );
+          metric(
+            box,
+            "Missing sent frames",
+            f
+              ? f.missing_frames + " / " + f.sent_frames
+              : "Final after reconciliation",
+          );
+          metric(
+            box,
+            "Intentional source skips",
+            f
+              ? f.intentional_skips
+              : (r.source_report?.intentional_skips ?? "—"),
+          );
+          metric(
+            box,
+            "Whole-frame ACK p95",
+            fmt(
+              f?.frame_ack_rtt_p95_ms ?? r.source_report?.frame_ack_rtt_p95_ms,
+              " ms",
+            ),
+          );
+          metric(
+            box,
+            "Sent-frame loss",
+            f
+              ? fmt(f.frame_loss_fraction * 100, "%")
+              : "Final after reconciliation",
+          );
+        }
+        $("reportlinks").replaceChildren();
+        if (s.run_id && s.report_available) {
+          link(
+            s.phase === "failed"
+              ? "Open excluded-attempt report"
+              : "Open saved experiment report",
+            "/challenge/report/" + s.run_id + "/report.html",
+            $("reportlinks"),
+          );
+          link(
+            "Metrics JSON",
+            "/challenge/report/" + s.run_id + "/metrics.json",
+            $("reportlinks"),
+          );
+        }
+        for (const r of s.recent_reports || [])
+          if (r.run_id !== s.run_id)
+            link(
+              (r.accepted ? "Saved: " : "Excluded: ") + r.run_id,
+              r.url,
+              $("reportlinks"),
+            );
+        for (const r of s.recent_comparisons || [])
+          if (r.suite_id !== s.comparison?.suite_id)
+            link(
+              "Policy comparison " +
+                r.accepted_runs +
+                "/" +
+                r.planned_runs +
+                " · " +
+                r.suite_id,
+              r.url,
+              $("reportlinks"),
+            );
+        if (s.comparison) {
+          link(
+            "Open policy comparison",
+            s.comparison.report_url,
+            $("reportlinks"),
+          );
+          link(
+            "Download comparison CSV",
+            "/challenge/comparison/" +
+              s.comparison.suite_id +
+              "/comparison.csv",
+            $("reportlinks"),
+          );
+        }
+        $("error").textContent = "";
+      } catch (e) {
+        updateMap({}, [1, 2], false);
+        $("error").textContent = "Dashboard unavailable: " + e.message;
+        $("start").disabled = true;
+        $("compare").disabled = true;
+      }
+    }
+    $("cancel").onclick = async () => {
+      try {
+        const r = await fetch("/api/challenge/cancel", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Lab-Token": latest.csrf_token,
+          },
+          body: "{}",
+        });
+        if (!r.ok) throw Error("Could not request stop");
+        $("message").textContent =
+          "Will stop after the current bounded run; saved results are kept.";
+      } catch (e) {
+        $("error").textContent = e.message;
+      }
+    };
+    async function start(compare = false) {
+      $("error").textContent = "";
+      try {
+        const body = compare
+          ? {
+              profile: "challenge_compare",
+              policy: "ml",
+              duration_s: Number($("duration").value),
+              active_streams: $("sources").value.split(",").map(Number),
+            }
+          : {
+              profile: "challenge",
+              policy: $("policy").value,
+              duration_s: Number($("duration").value),
+              scenario: $("scenario").value,
+              workload: $("workload").value,
+              seed: Number($("seed").value),
+              active_streams: $("sources").value.split(",").map(Number),
+            };
+        const r = await fetch("/api/run", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Lab-Token": latest.csrf_token,
+          },
+          body: JSON.stringify(body),
+        });
+        if (!r.ok) throw Error((await r.json()).error);
+        await refresh();
+      } catch (e) {
+        $("error").textContent = e.message;
+      }
+    }
+    $("start").onclick = () => start(false);
+    $("compare").onclick = () => start(true);
+    $("policy").onchange = refresh;
+    $("sources").onchange = refresh;
+    async function post(p, i) {
+      if (!run || !latest?.csrf_token) return;
+      const value = {
+        measurement_version: 2,
+        run_id: run,
+        client_id: client,
+        stream_id: i,
+        sample_seq: p.sample++,
+        frames_drawn: p.drawn,
+        visible_ms: p.visible,
+        hidden_ms: p.hidden,
+        freeze_events: p.events,
+        freeze_total_ms: p.freeze,
+        longest_freeze_ms: p.longest,
+        startup_ms: p.first === null ? null : p.first - p.start,
+      };
+      try {
+        await fetch("/api/challenge/browser", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Lab-Token": latest.csrf_token,
+          },
+          body: JSON.stringify(value),
+        });
+      } catch (e) {}
+    }
+    let lastTick = performance.now();
+    setInterval(() => {
+      const now = performance.now(),
+        dt = Math.max(0, now - lastTick);
+      lastTick = now;
+      for (let i = 1; i <= 3; i++) {
+        const p = players[i];
+        if (!p || !latest?.receiver?.streams?.some((r) => r.stream_id === i))
+          continue;
+        const active =
+          latest?.receiver?.playback_active &&
+          latest?.phase === "streaming" &&
+          now < windowEnd;
+        if (active) {
+          if (document.visibilityState === "visible" && onScreen[i]) {
+            if (p.start === null) p.start = now;
+            p.visible += dt;
+            if (p.last !== null && now - p.last > 500) {
+              if (!p.open) {
+                p.events++;
+                p.open = 1;
+              }
+              p.freeze += dt;
+              p.longest = Math.max(p.longest, now - p.last - 500);
+            }
+          } else {
+            p.hidden += dt;
+            if (p.first !== null) p.last = now;
+            p.open = 0;
+          }
+        } else if (p.start !== null && !p.ended) {
+          p.ended = true;
+          post(p, i);
+        }
+      }
+    }, 50);
+    async function draw(i) {
+      const p = players[i],
+        id = run;
+      if (
+        p &&
+        latest?.phase !== "streaming" &&
+        p.seq >=
+          (latest?.receiver?.streams?.find((r) => r.stream_id === i)
+            ?.latest_seq ?? -1)
+      )
+        return;
+      if (
+        !p ||
+        p.busy ||
+        !latest?.receiver?.streams?.some((r) => r.stream_id === i) ||
+        document.visibilityState !== "visible" ||
+        !onScreen[i]
+      )
+        return;
+      p.busy = true;
+      try {
+        const r = await fetch(
+          "/api/challenge/frame/" +
+            i +
+            "?run_id=" +
+            encodeURIComponent(id) +
+            "&after=" +
+            p.seq,
+          { cache: "no-store" },
+        );
+        if (r.status === 204 || !r.ok) return;
+        const seq = Number(r.headers.get("X-Frame-Seq")),
+          index = Number(r.headers.get("X-Source-Index")),
+          q = Number(r.headers.get("X-Quality-Level"));
+        if (r.headers.get("X-Run-ID") !== id || seq <= p.seq) return;
+        const received = await createImageBitmap(await r.blob()),
+          reference = await createImageBitmap(
+            await (
+              await fetch("/api/challenge/reference/" + i + "/" + index)
+            ).blob(),
+          );
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => {
+            if (run === id && document.visibilityState === "visible") {
+              const c = $("pair" + i).getContext("2d");
+              c.fillStyle = "#0a192a";
+              c.fillRect(0, 0, 960, 300);
+              c.fillStyle = "#b6cce0";
+              c.font = "16px system-ui";
+              c.fillText("STORED ORIGINAL / reference frame " + index, 12, 22);
+              c.fillText("RECEIVED / seq " + seq + " / quality " + q, 492, 22);
+              c.drawImage(reference, 0, 30, 480, 270);
+              c.drawImage(received, 480, 30, 480, 270);
+              p.seq = seq;
+              const now = performance.now();
+              if (
+                latest?.receiver?.playback_active &&
+                latest?.phase === "streaming" &&
+                onScreen[i] &&
+                now < windowEnd
+              ) {
+                if (p.start === null) p.start = now;
+                p.drawn++;
+                if (p.first === null) p.first = now;
+                p.last = now;
+                p.open = 0;
+              }
+            }
+            resolve();
+          }),
+        );
+        received.close();
+        reference.close();
+      } catch (e) {
+      } finally {
+        p.busy = false;
+      }
+    }
+    setInterval(() => {
+      for (let i = 1; i <= 3; i++) draw(i);
+    }, 80);
+    setInterval(() => {
+      for (let i = 1; i <= 3; i++)
+        if (players[i] && players[i].start !== null && !players[i].ended)
+          post(players[i], i);
+    }, 1000); // Project device geometry onto an isometric plane. The model uses local SVG only.
+    const stage = $("stage"),
+      mint = "#58efd0",
+      blue = "#85acff",
+      gray = "#8293ae";
+    const point = (x, y, z) => [(x - y) * 0.87, (x + y) * 0.47 - z];
+    function face(points, fill, stroke = "none", width = 1) {
+      return (
+        '<polygon points="' +
+        points.map((p) => point(...p).join(",")).join(" ") +
+        '" fill="' +
+        fill +
+        '" stroke="' +
+        stroke +
+        '" stroke-width="' +
+        width +
+        '" stroke-linejoin="round"/>'
+      );
+    }
+    function block(
+      x,
+      y,
+      z,
+      w,
+      d,
+      h,
+      top,
+      front = "#203654",
+      side = "#162640",
+      edge = "#476185",
+    ) {
+      const a = [x, y + d, z],
+        b = [x + w, y + d, z],
+        c = [x + w, y, z],
+        A = [x, y + d, z + h],
+        B = [x + w, y + d, z + h],
+        C = [x + w, y, z + h];
+      return (
+        face([a, b, B, A], front, edge, 0.8) +
+        face([b, c, C, B], side, edge, 0.8) +
+        face([A, B, C, [x, y, z + h]], top, edge, 0.8)
+      );
+    }
+    function base(n, z, h, color, top) {
+      return block(
+        -n,
+        -n,
+        z,
+        n * 2,
+        n * 2,
+        h,
+        top,
+        "#213955",
+        "#15253d",
+        color,
+      );
+    }
+    function pi() {
+      let m = block(
+        -35,
+        -24,
+        0,
+        70,
+        48,
+        6,
+        "#236462",
+        "#183e48",
+        "#152d42",
+        "#6ed2bd",
+      );
+      for (let i = 0; i < 12; i++)
+        m += block(
+          -31 + i * 3,
+          -22,
+          6,
+          1.5,
+          3,
+          6,
+          "#ffe19a",
+          "#b08c54",
+          "#766443",
+          "#f4c270",
+        );
+      m += block(
+        -18,
+        -10,
+        6,
+        21,
+        21,
+        5,
+        "#182538",
+        "#304860",
+        "#233448",
+        "#98b1c2",
+      );
+      for (let i = 0; i < 3; i++)
+        m +=
+          block(
+            21,
+            -22 + i * 16,
+            6,
+            16,
+            13,
+            13,
+            "#b9d4e5",
+            "#7294b0",
+            "#263f5a",
+            "#d6edf9",
+          ) +
+          block(
+            37,
+            -20 + i * 16,
+            8,
+            0.3,
+            9,
+            8,
+            "#142434",
+            "#172838",
+            "#0c1929",
+            "#567394",
+          );
+      for (let i = 0; i < 3; i++)
+        m += block(
+          -29 + i * 15,
+          15,
+          6,
+          10,
+          10,
+          5,
+          "#b5cfdd",
+          "#314962",
+          "#7896a6",
+          "#c9dbef",
+        );
+      for (let i = 0; i < 4; i++)
+        m += block(9, -11 + i * 6, 6, 8, 4, 2, "#162b3d");
+      return m;
+    }
+    function controller() {
+      let m = "";
+      for (let i = 0; i < 3; i++) {
+        const z = i * 21;
+        m +=
+          base(57, z, 14, "#547794", "url(#metal)") +
+          base(54, z + 14, 2, mint, "#175e64");
+        for (let j = 0; j < 6; j++)
+          m += block(
+            -48 + j * 11,
+            57,
+            z + 4,
+            7,
+            0.2,
+            4,
+            j < 3 ? mint : "#102338",
+            j < 3 ? mint : "#102338",
+            "#102338",
+            "none",
+          );
+        for (let j = 0; j < 10; j++)
+          m += block(
+            57,
+            -44 + j * 7,
+            z + 3,
+            0.2,
+            3,
+            8,
+            "#081626",
+            "#081626",
+            "#081626",
+            "none",
+          );
+      }
+      return (
+        m +
+        base(57, 58, 9, "#7dbdc2", "url(#metal)") +
+        base(49, 67, 1, "#4ba9a7", "#16384a") +
+        '<g transform="translate(0 -68) scale(1 .68)" fill="none" stroke="' +
+        mint +
+        '" stroke-width="6" stroke-linecap="round"><path d="M-30 -8Q0 -35 30 -8M-20 4Q0 -14 20 4M-10 16Q0 7 10 16"/><circle cy="26" r="3" fill="' +
+        mint +
+        '"/></g>'
+      );
+    }
+    function laptop() {
+      let m = block(
+        -50,
+        -34,
+        0,
+        100,
+        68,
+        5,
+        "#91aaca",
+        "#56718e",
+        "#405775",
+        "#b9d4ee",
+      );
+      for (let i = 0; i < 5; i++)
+        for (let j = 0; j < 12; j++)
+          m += block(
+            -43 + j * 7,
+            -27 + i * 7,
+            5,
+            6,
+            6,
+            0.5,
+            "#1b314c",
+            "#101a2b",
+            "#101a2b",
+            "none",
+          );
+      m += block(-14, 13, 5, 28, 15, 0.5, "#7392b0");
+      return (
+        m +
+        '<g transform="matrix(.87 .47 -.16 1 40 -94)"><rect x="-50" width="100" height="70" rx="5" fill="#162740" stroke="#a9c4ef" stroke-width="2"/><rect x="-45" y="6" width="90" height="58" fill="#0b1b32"/><path d="M-41 36H-27L-19 25 -10 46 0 13 8 54 16 28 23 36H41" fill="none" stroke="#74f6d6" stroke-width="3"/></g>'
+      );
+    }
+    const models = [pi(), controller(), laptop()];
+    let paused = matchMedia("(prefers-reduced-motion: reduce)").matches,
+      signature = "",
+      viewState;
+    function updateMap(s, selected, running) {
+      const ids = running || s.active ? s.active_streams || selected : selected;
+      const states = [1, 2, 3, 4].map((i) => {
+        const n = s.nodes?.find((n) => n.device_id === "nextgen-pi" + i);
+        return !ids.includes(i) && i !== 4
+          ? "Isolated"
+          : !n || !(s.ssh_check_age_s < 20)
+            ? "Unverified"
+            : !n.connected
+              ? "Offline"
+              : n.current_flags
+                ? "Power alert"
+                : "Connected";
+      });
+      viewState = [s, selected, running];
+      const sig = states.join() + paused + ($("stage").clientWidth < 520);
+      if (sig === signature) return;
+      signature = sig;
+      const small = stage.clientWidth < 520;
+      const font = small ? 24 : 16;
+      let svg =
+        '<svg role="img" aria-label="Selected Wi-Fi generators connected through the controller to the Ethernet receiver" viewBox="0 0 780 440"><defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#508397"/><stop offset=".52" stop-color="#2f556e"/><stop offset="1" stop-color="#1f364e"/></linearGradient><radialGradient id="aura"><stop stop-color="#29e2c3" stop-opacity=".35"/><stop offset="1" stop-color="#1adaea" stop-opacity="0"/></radialGradient></defs>';
+      function route(path, color, off, connected) {
+        let d = '<path d="' + path + '" fill="none" stroke="' + color + '"';
+        svg +=
+          d +
+          ' stroke-width="9" opacity=".065"/>' +
+          d +
+          ' stroke-width="2" ' +
+          (off ? 'stroke-dasharray="6 7" opacity=".6"' : 'opacity=".85"') +
+          "/>";
+        if (!off && connected)
+          for (let j = 0; j < 2; j++)
+            svg +=
+              '<g><circle r="11" fill="' +
+              color +
+              '" opacity=".16"/><circle r="4" fill="#edffff" stroke="' +
+              color +
+              '" stroke-width="2"/><animateMotion dur="3s" begin="-' +
+              (j * 1.5 + 0.45) +
+              's" repeatCount="indefinite" path="' +
+              path +
+              '"/></g>';
+      }
+      for (let i = 0; i < 3; i++) {
+        const y = 57 + i * 148;
+        route(
+          "M135 " + y + " C245 " + y + " 233 205 350 205",
+          states[i] === "Isolated" ? gray : mint,
+          states[i] === "Isolated",
+          states[i] === "Connected" && states[3] === "Connected",
+        );
+      }
+      route("M444 205H624", blue, false, states[3] === "Connected");
+      function device(x, y, index, label, status, scale) {
+        const isolated = status === "Isolated",
+          color =
+            status === "Power alert" || status === "Offline"
+              ? "#ff9a8a"
+              : status === "Connected"
+                ? mint
+                : gray;
+        svg +=
+          '<g transform="translate(' +
+          x +
+          " " +
+          y +
+          ')"><ellipse rx="' +
+          (index ? 135 : 85) +
+          '" ry="' +
+          (index ? 75 : 47) +
+          '" fill="url(#aura)" opacity="' +
+          (isolated ? 0 : index === 1 ? 1 : 0.45) +
+          '"/>';
+        svg +=
+          '<g opacity="' +
+          (isolated ? 0.47 : 1) +
+          '"><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="5s" begin="-' +
+          (y % 7) +
+          's" repeatCount="indefinite"/><g transform="scale(' +
+          scale +
+          ')">' +
+          models[index] +
+          "</g></g>";
+        svg +=
+          '<g text-anchor="middle" transform="translate(0 ' +
+          (index ? 90 : 54) +
+          ')"><text fill="#edf5ff" font-weight="600" font-size="' +
+          (font + 2) +
+          '">' +
+          label +
+          '</text><text y="' +
+          (font + 6) +
+          '" fill="' +
+          color +
+          '" font-size="' +
+          font +
+          '">' +
+          status +
+          "</text></g></g>";
+      }
+      for (let i = 0; i < 3; i++)
+        device(98, 57 + i * 148, 0, "Pi " + (i + 1), states[i], 1.03);
+      device(388, 227, 1, "Controller", states[3], 1.05);
+      device(667, 222, 2, "Receiver", "Windows 11", 1.04);
+      stage.innerHTML = svg + "</svg>";
+      if (small) {
+        const el = stage.firstChild;
+        el.setAttribute("viewBox", "0 -42 780 530");
+        el.querySelectorAll("g[text-anchor]").forEach((g, i) => {
+          g.setAttribute(
+            "transform",
+            "translate(0 " + (i === 2 ? 61 : i < 2 ? 52 : 91) + ")",
+          );
+        });
+      }
+      if (paused) {
+        stage.firstChild.setCurrentTime(0.01);
+        stage.firstChild.pauseAnimations();
+      }
+      $("motion").setAttribute(
+        "aria-label",
+        paused ? "Resume animation" : "Pause animation",
+      );
+      $("motion")
+        .querySelector("path")
+        .setAttribute("d", paused ? "M6 4l13 8-13 8z" : "M8 5v14M16 5v14");
+    }
+    $("motion").onclick = () => {
+      paused = !paused;
+      updateMap(...viewState);
+    };
+    function expandScene() {
+      const big = $("scene").classList.toggle("big");
+      $("expand").setAttribute(
+        "aria-label",
+        big ? "Collapse topology" : "Expand topology",
+      );
+    }
+    $("expand").onclick = expandScene;
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && $("scene").classList.contains("big"))
+        expandScene();
+    });
+    new ResizeObserver(() => updateMap(...viewState)).observe(stage);
+    updateMap({}, [1, 2], false);
+
+    stage.addEventListener("pointermove", (e) => {
+      if (paused || e.pointerType !== "mouse") return;
+      const b = stage.getBoundingClientRect();
+      const pitch = (0.5 - (e.clientY - b.top) / b.height) * 9;
+      const yaw = ((e.clientX - b.left) / b.width - 0.5) * 12;
+      stage.firstChild.style.transform =
+        "perspective(1100px) rotateX(" + pitch + "deg) rotateY(" + yaw + "deg)";
+    });
+    stage.addEventListener(
+      "pointerleave",
+      () => (stage.firstChild.style.transform = ""),
+    );
+
+    refresh();
+    setInterval(refresh, 500);
+  </script>
+</html>
