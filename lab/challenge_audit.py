@@ -11,7 +11,10 @@ def audit(directory):
  d=Path(directory);run=json.loads((d/'run.json').read_text());cfg=json.loads((d/'config.json').read_text());active=cfg.get('active_streams',[1,2,3]);checks=[]
  if not run['complete']:raise ValueError('Attempt is excluded, not an accepted measurement: '+d.name)
  assert run['health_ok'] and run['controller']['complete'] and run['controller']['shaping_removed'];checks.append('accepted health and controller cleanup')
- assets=ROOT/'media/challenge-v1';manifest=json.loads((assets/'manifest.json').read_text());assert file_hash(assets/'manifest.json')==cfg['assets_sha256'];summary=json.loads((d/'summary.json').read_text());assert {s['stream_id'] for s in summary['streams']}==set(active)
+ assets=ROOT/'media/field-v1/challenge'
+ if not (assets/'manifest.json').exists() or file_hash(assets/'manifest.json')!=cfg['assets_sha256']:
+  assets=ROOT/'media/challenge-v1'
+ manifest=json.loads((assets/'manifest.json').read_text());assert file_hash(assets/'manifest.json')==cfg['assets_sha256'];summary=json.loads((d/'summary.json').read_text());assert {s['stream_id'] for s in summary['streams']}==set(active)
  with (d/'receiver/packets.csv').open() as f:packets=list(csv.DictReader(f))
  with (d/'receiver/frames.csv').open() as f:frames=list(csv.DictReader(f))
  for i in active:

@@ -681,7 +681,7 @@
         }
       }
     </style>
-    <div class="lab-nav">
+    <style>@media(max-width:680px){.lab-nav nav{gap:12px}.lab-nav nav a .ico{display:none}}</style><div class="lab-nav">
       <div class="wrap">
         <a class="brand" href="/"
           ><svg width="34" height="34" viewBox="0 0 40 40">
@@ -689,8 +689,8 @@
             <path fill="#39acc5" d="M21 29l7-16 10 21h-9l-3-6-2 5z" /></svg
           >NextGen <span>Lab</span></a
         >
-        <nav>
-          <a class="" href="/"
+        <nav><a href="/">Home</a>
+          <a class="" href="/challenge"
             ><svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
               <path
                 d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
@@ -722,7 +722,7 @@
         <div>
           <h1>Three camera network lab</h1>
           <p>
-            Generated campus footage, stored on the Pis and replayed through the
+            Real field footage, stored on the Pis and replayed through the
             router.
           </p>
         </div>
@@ -820,7 +820,7 @@
       <footer>
         Automatic SSH checks and dashboard polling add management traffic and
         are part of this interactive demonstration. Existing research runs
-        remain separate. All generated footage and collected logs are labelled;
+        remain separate. All field footage and collected logs are labelled;
         no personal camera footage is used.
       </footer>
     </main>
@@ -830,7 +830,7 @@
       let latest = null,
         lastVersions = {},
         lastHistory = [];
-      const titles = ["Campus road", "Energy courtyard", "Warehouse conveyor"];
+      const titles = ["Ocean swell", "City lights", "Caucasus peaks"];
       for (let i = 1; i <= 3; i++) {
         const c = document.createElement("section");
         c.className = "card video";

@@ -5,6 +5,79 @@
     content="width=device-width, initial-scale=1"
   /><title>NextGen · Network Challenge</title>
   <style>
+    #feeds {
+      margin: 26px 0;
+    }
+    #feeds .map-row {
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    #feeds .map-row h2 {
+      margin: 0;
+    }
+    #feeds .videos {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    }
+    #feeds .video {
+      margin: 0;
+      padding: 15px;
+    }
+    #feeds .video h2 {
+      font-size: 16px;
+      justify-content: space-between;
+    }
+    .video .monitor {
+      position: relative;
+      line-height: 0;
+    }
+    .monitor .poster {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 9px;
+      opacity: 0.65;
+    }
+    .monitor .reported {
+      position: absolute;
+      inset: 0 50% 0 0;
+      background: #0a192a;
+      color: #b6cce0;
+      font: clamp(8px, 0.75vw, 13px) monospace;
+    }
+    .reported img {
+      width: 100%;
+      position: absolute;
+      bottom: 0;
+      height: 90%;
+    }
+    .monitor canvas {
+      display: block;
+    }
+    #feeds .video.expanded {
+      grid-column: 1/-1;
+      grid-row: 1;
+      max-width: 1100px;
+      width: 100%;
+      margin: auto;
+    }
+    #feeds .expanded .metrics {
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+    .reading {
+      display: block;
+      padding-top: 12px;
+      color: #9fb4ca;
+      font-size: 13px;
+    }
+    .gap .reading {
+      color: #ffaf98;
+    }
+    .gap canvas {
+      outline: 2px solid #ff966f;
+    }</style
+  ><style>
     :root {
       color-scheme: dark;
       --bg: #081322;
@@ -736,6 +809,16 @@
       }
     }
   </style>
+  <style>
+    @media (max-width: 680px) {
+      .lab-nav nav {
+        gap: 12px;
+      }
+      .lab-nav nav a .ico {
+        display: none;
+      }
+    }
+  </style>
   <div class="lab-nav">
     <div class="wrap">
       <a class="brand" href="/"
@@ -745,7 +828,8 @@
         >NextGen <span>Lab</span></a
       >
       <nav>
-        <a class="current" href="/"
+        <a href="/">Home</a>
+        <a class="current" href="/challenge"
           ><svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
             <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg
           >Challenge</a
@@ -873,6 +957,7 @@
       </section>
     </div>
     <div id="error" role="alert"></div>
+    <a href="#feeds">View frame monitor ↓</a>
     <div class="run-summary">
       <span id="message" role="status">Checking hardware…</span
       ><a href="#hardware">Device details ↓</a>
@@ -928,6 +1013,21 @@
         or Wi-Fi.
       </p>
     </details>
+    <section id="feeds">
+      <div class="map-row">
+        <h2>Frame monitor</h2>
+        <select id="view" aria-label="Reference frame mode">
+          <option value="latest">Latest source report</option>
+          <option value="matched">Match received frame</option>
+        </select>
+      </div>
+      <p class="hint">
+        Left shows the latest reported source frame. Right holds the last
+        verified frame. Gaps over 500 ms appear in coral. Only the final report
+        confirms loss.
+      </p>
+      <div id="videos" class="videos"></div>
+    </section>
     <section class="card" id="reports">
       <h2>
         <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
@@ -954,16 +1054,15 @@
         not predict physical network capacity.
       </p>
     </section>
-    <div id="videos" class="videos"></div>
+
     <section class="card">
       <h2>Read the measurements correctly</h2>
       <p>
-        The left image is the stored original for the same source-frame index as
-        the received image on the right. This synchronised comparison makes
-        codec quality visible; delivery gaps and skipped frames are reported
-        separately. A received frame must hash-match its selected quality
-        variant. Quality3 uses the original JPEG;2 uses480×270/q55;1
-        uses360×202/q40;0 uses240×135/q30.
+        Latest source reports are sampled, so their timing cannot establish
+        one-way delay. Choose “Match received frame” to inspect compression at
+        the same source index. Q3 is 960 × 540, Q2 is 768 × 432, Q1 is 480 × 270
+        and Q0 is 320 × 180. The earlier demand model was evaluated on different
+        footage.
       </p>
       <p>
         Intentional source skips reduce traffic; missing sent frames represent
@@ -983,9 +1082,9 @@
           observed active window. Off-screen/background time is tracked
           separately; startup is not counted as a freeze. The local preview and
           polling add CPU/management load. Headless runs have no browser
-          playback measurements, and none are invented. This is a
-          generated-video JPEG/UDP prototype with no audio; the comparison is an
-          engineering pilot, not proof of industry-wide ML superiority.
+          playback measurements, and none are invented. This is a field-video
+          JPEG/UDP prototype with no audio; the comparison is an engineering
+          pilot, not proof of industry-wide ML superiority.
         </p>
       </details>
     </section>
@@ -1006,8 +1105,21 @@
     for (let i = 1; i <= 3; i++) {
       const box = document.createElement("section");
       box.className = "card video";
-      box.innerHTML = `<h2>Pi${i} · ${["Campus road", "Energy courtyard", "Warehouse conveyor"][i - 1]}</h2><canvas class="pair" id="pair${i}" width="960" height="300" aria-label="Stored original and actual received frame"></canvas><div class="metrics" id="metrics${i}"></div>`;
+      box.innerHTML = `<h2>Pi${i} · ${["Ocean swell", "City lights", "Caucasus peaks"][i - 1]}<button class="square" aria-label="Expand stream ${i}">Zoom</button></h2><div class="monitor"><img class="poster" id="poster${i}" alt="Preview only" src="/scene${i}.jpg"><canvas class="pair" id="pair${i}" width="960" height="300" aria-label="Stored original and actual received frame"></canvas><div class="reported" hidden id="report${i}">SOURCE REPORT<img alt="Last reported source frame"></div></div><span class="reading" id="reading${i}">Preview · waiting for a run</span><details><summary>Stream metrics</summary><div class="metrics" id="metrics${i}"></div></details>`;
       $("videos").append(box);
+      box.querySelector("button").onclick = () => {
+        const open = box.classList.toggle("expanded");
+        for (const other of document.querySelectorAll(".video")) {
+          if (other !== box) other.classList.remove("expanded");
+          other
+            .querySelector("button")
+            .setAttribute(
+              "aria-pressed",
+              String(other.classList.contains("expanded")),
+            );
+        }
+        box.scrollIntoView({ block: "center" });
+      };
     }
     const observer = new IntersectionObserver(
       (entries) => {
@@ -1024,6 +1136,14 @@
         const c = $("pair" + i).getContext("2d");
         c.fillStyle = "#0a192a";
         c.fillRect(0, 0, 960, 300);
+        $("poster" + i).hidden = latest.active_streams?.includes(i) ?? true;
+        $("report" + i).hidden = true;
+        $("reading" + i).textContent = $("poster" + i).hidden
+          ? "Waiting for frames"
+          : "Isolated · preview only";
+        $("reading" + i)
+          .closest(".video")
+          .classList.remove("gap");
         $("metrics" + i).replaceChildren();
         if (latest?.active_streams && !latest.active_streams.includes(i)) {
           metric($("metrics" + i), "Participation", "Isolated / no traffic");
@@ -1303,6 +1423,36 @@
             p = players[r.stream_id],
             f = s.final?.streams?.find((x) => x.stream_id === r.stream_id);
           box.replaceChildren();
+          const i = r.stream_id,
+            age = r.frame_age_ms,
+            index = r.source_report?.latest_source_index;
+          $("poster" + i).hidden = true;
+          const gap = live && age > 500;
+          $("reading" + i)
+            .closest(".video")
+            .classList.toggle("gap", gap);
+          $("reading" + i).textContent = f
+            ? f.missing_frames +
+              " missing · " +
+              f.intentional_skips +
+              " skipped"
+            : live
+              ? (gap ? "Held " + Math.round(age) + " ms · " : "") +
+                r.receiver_fps +
+                " FPS · " +
+                r.application_state +
+                " · " +
+                (r.gaps_over_500ms ?? 0) +
+                " gaps"
+              : s.phase;
+          const report = $("report" + i);
+          report.hidden =
+            $("view").value !== "latest" || !Number.isInteger(index);
+          if (!report.hidden && onScreen[i] && !document.hidden) {
+            const img = report.querySelector("img"),
+              url = "/api/challenge/reference/" + i + "/" + index;
+            if (img.getAttribute("src") !== url) img.src = url;
+          }
           metric(box, "Application", live ? r.application_state : s.phase);
           metric(
             box,

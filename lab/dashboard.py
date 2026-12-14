@@ -124,12 +124,16 @@ def main():
     p.add_argument('--enable-runs',action='store_true');p.add_argument('--iperf',default=str(Path.home()/'Downloads/iperf-2.2.1-win64.exe'))
     p.add_argument('--model',default=str(ROOT/'results/study/experimental-rtt-20261205-v2/model/model.json'))
     a=p.parse_args();state=dict(connected=False,error='Waiting for first controller sample');lock=threading.Lock();stop=threading.Event()
+    from .field_assets import prepare, MEDIA
+    if a.enable_runs:
+        prepare()
     if a.enable_runs and a.controller!=HOSTS['nextgen-pi4']:raise ValueError('Traffic controls require the verified lab controller')
     control=RunControl(a.key,a.iperf,a.model,getpass.getpass('Controller sudo password (memory only; never entered in the webpage): ') if a.enable_runs else None)
     from .video_demo import VideoDemo
-    control.video=VideoDemo(a.key,control.password)
+    control.video=VideoDemo(a.key,control.password,MEDIA/'video')
     from .challenge_demo import ChallengeDemo
     control.challenge=ChallengeDemo(a.key,control.password)
+    control.challenge.assets=MEDIA/'challenge'
     def check_nodes():
         while not stop.is_set():
             control.update_nodes(health.sweep(list(HOSTS.values()),a.key));stop.wait(5)
@@ -165,6 +169,31 @@ def main():
             except (ValueError,TypeError):self.respond(400,dict(error='Run could not start. Check SSH/power status, run settings and whether another run is active.'))
         def do_GET(self):
             if not self.local_request():self.respond(403,dict(error='Use the local dashboard address'));return
+            if self.path in {f"/scene{i}.{ext}" for i in (1,2,3) for ext in ("mp4","jpg")}:
+                path=Path(__file__).with_name(self.path[1:])
+                size=path.stat().st_size
+                begin,end=0,size-1
+                segment=self.headers.get("Range")
+                if segment:
+                    import re
+                    match=re.fullmatch(r"bytes=(\d+)-(\d*)",segment)
+                    if not match:
+                        self.send_error(416);return
+                    begin=int(match[1]);end=min(end,int(match[2] or end))
+                    if begin>end:
+                        self.send_error(416);return
+                self.send_response(206 if segment else 200)
+                self.send_header("Content-Type","video/mp4" if path.suffix==".mp4" else "image/jpeg")
+                self.send_header("Accept-Ranges","bytes")
+                if segment:self.send_header("Content-Range",f"bytes {begin}-{end}/{size}")
+                self.send_header("Content-Length",str(end-begin+1))
+                self.send_header("Cache-Control","private, max-age=3600")
+                self.end_headers()
+                with path.open("rb") as media:
+                    media.seek(begin)
+                    try:self.wfile.write(media.read(end-begin+1))
+                    except (BrokenPipeError,ConnectionResetError):pass
+                return
             if self.path=='/api/challenge/status':
                 response=control.challenge.status();response.update(control.status())
                 with lock:observed_run=state.get('run') or {}
@@ -184,7 +213,7 @@ def main():
                 try:
                     fields=urlsplit(self.path).path.split('/');stream=int(fields[-2]);index=int(fields[-1])
                     if stream not in (1,2,3) or not 0<=index<96:raise ValueError()
-                    body=(ROOT/'media/video-v2'/str(stream)/f'frame_{index:04d}.jpg').read_bytes()
+                    body=(control.video.assets/str(stream)/f'frame_{index:04d}.jpg').read_bytes()
                     self.send_response(200);self.send_header('Content-Type','image/jpeg');self.send_header('Cache-Control','private,max-age=3600');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body);return
                 except (ValueError,OSError):self.send_error(404);return
             if self.path.startswith('/challenge/report/') or self.path.startswith('/challenge/comparison/'):
@@ -213,7 +242,7 @@ def main():
                 try:
                     stream=int(self.path.split('/')[-1].split('.')[0])
                     if stream not in (1,2,3):raise ValueError()
-                    body=(control.video.assets/str(stream)/'reference.mp4').read_bytes()
+                    body=Path(__file__).with_name(f'scene{stream}.mp4').read_bytes()
                 except (ValueError,OSError):self.send_error(404);return
                 self.send_response(200);self.send_header('Content-Type','video/mp4');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body);return
             if self.path=='/api/status':
@@ -223,7 +252,7 @@ def main():
                 body=json.dumps(response).encode()
                 mime='application/json'
             elif self.path in ('/','/index.html','/challenge','/video','/traffic'):
-                body=Path(__file__).with_name('dashboard.html' if self.path=='/traffic' else 'video_dashboard.html' if self.path=='/video' else 'challenge_dashboard.html').read_bytes();mime='text/html; charset=utf-8'
+                body=Path(__file__).with_name('dashboard.html' if self.path=='/traffic' else 'video_dashboard.html' if self.path=='/video' else 'challenge_dashboard.html' if self.path=='/challenge' else 'home.html').read_bytes();mime='text/html; charset=utf-8'
             else:self.send_error(404);return
             self.send_response(200);self.send_header('Content-Type',mime);self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
         def log_message(self,*args):pass

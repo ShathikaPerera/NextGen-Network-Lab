@@ -1,5 +1,23 @@
 # NextGen Network Lab
 
+## Field footage dashboard
+
+Extract the complete ZIP on Windows. With Python 3.11+ on PATH, double-click **Start-Lab.cmd** and open http://127.0.0.1:8765. No Git, Pi or model is needed for the landing page. Pick a clip, try a freeze, then pause and step. The simulation drops complete frames at 12 FPS. Its counters reset every eight seconds and never enter lab results.
+
+On the configured Windows receiver, close the preview process first. Use the existing project environment with requirements-video.txt installed and run `./scripts/start-dashboard.ps1 -EnableRuns` in PowerShell. First launch builds media/field-v1 from the bundled MP4s. Keep that directory with your evidence. The Challenge and Video lab routes deploy these new images to the Pis. The original command-line studies retain the earlier generated data. Use new study IDs and evaluate models again on this workload. Earlier results below describe the old scenes.
+
+Challenge uses 96 JPEG references per stream at 960×540 (Q3) and reduced variants at 768×432, 480×270 and 320×180. The originals are 720p. Latest source mode samples sender reports, so it can lag actual motion. Matched mode shows the same source index as the received image. A 500 ms receiver gap can also result from planned pauses or source adaptation. Check final missing and skipped counts before attributing it to loss.
+
+### Clip credits
+
+The three bundled MP4s and their posters are silent excerpts, trimmed, resized, color adjusted and re-encoded from Wikimedia Commons under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The third was also cropped.
+
+- [Aerial view of sand beach. Top view sea waves. Drone footage](https://commons.wikimedia.org/?curid=145353810) by Nature video, HD - 4K
+- [City Timelapse - Free video](https://commons.wikimedia.org/?curid=72029070) by Free Videos
+- [Caucasus drone footage](https://commons.wikimedia.org/?curid=106616108) by Nomadik Footprints
+
+## Earlier testbed and baseline results
+
 A Raspberry Pi testbed for mixed traffic generation, application RTT/delivery measurement, and fixed, reactive or experimental ML bandwidth control on a routed Wi-Fi/Ethernet path.
 
 **Hardware:** three Raspberry Pi 4 generators, a fourth Pi 4 hotspot/router/controller, and a Windows 11 Ethernet receiver. The original Pi 5 controller was replaced by a Pi 4. This Wi-Fi testbed does not implement a 5G radio network.

@@ -9,13 +9,17 @@ def generate(source,output):
  import numpy as np
  source=Path(source);out=Path(output);out.mkdir(parents=True,exist_ok=False);original=json.loads((source/'manifest.json').read_text())
  manifest=dict(schema_version=1,generated=True,fixture=False,source_manifest_sha256=file_hash(source/'manifest.json'),levels=[dict(level=0,width=240,height=135,jpeg_quality=30),dict(level=1,width=360,height=202,jpeg_quality=40),dict(level=2,width=480,height=270,jpeg_quality=55),dict(level=3,width=480,height=270,jpeg_quality=80,original_bytes=True)],streams=[])
+ if original.get('generated') is False:
+  manifest['generated']=False
+  for level,dimensions in zip(manifest['levels'],[(320,180),(480,270),(768,432),(960,540)]):
+   level['width'],level['height']=dimensions
  for s in original['streams']:
   stream=dict(stream_id=s['stream_id'],title=s['title'],frames=[]);directory=out/str(s['stream_id']);directory.mkdir()
   for frame in s['frames']:
    raw=(source/str(s['stream_id'])/frame['path']).read_bytes();im=Image.open(io.BytesIO(raw)).convert('RGB');variants=[]
    for level in manifest['levels']:
     q=level['level'];image=im.resize((level['width'],level['height']),Image.Resampling.LANCZOS);b=io.BytesIO();image.save(b,format='JPEG',quality=level['jpeg_quality'],subsampling=2);data=raw if q==3 else b.getvalue();name=f"q{q}_frame_{frame['index']:04d}.jpg";(directory/name).write_bytes(data)
-    decoded=Image.open(io.BytesIO(data)).convert('RGB').resize(im.size,Image.Resampling.LANCZOS);mse=float(np.mean((np.asarray(im,dtype=float)-np.asarray(decoded,dtype=float))**2));psnr=None if mse==0 else 10*math.log10(255**2/mse)
+    decoded=Image.open(io.BytesIO(data)).convert('RGB').resize(im.size,Image.Resampling.LANCZOS);mse=float(np.mean((np.asarray(im,dtype=np.float32)-np.asarray(decoded,dtype=np.float32))**2));psnr=None if mse==0 else 10*math.log10(255**2/mse)
     variants.append(dict(level=q,path=name,bytes=len(data),wire_bytes=wire_size(len(data)),sha256=hashlib.sha256(data).hexdigest(),psnr_vs_source_db=psnr,exact_original_bytes=q==3))
    stream['frames'].append(dict(index=frame['index'],variants=variants))
   manifest['streams'].append(stream)
