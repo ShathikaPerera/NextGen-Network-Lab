@@ -808,7 +808,8 @@
         grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
       }
     }
-  </style>
+  @media(max-width:760px){.lab-nav nav,header nav{gap:10px;flex-wrap:wrap;justify-content:center}.lab-nav nav a,header nav a{font-size:12px}.lab-nav nav a .ico{display:none}}
+</style>
   <style>
     @media (max-width: 680px) {
       .lab-nav nav {
@@ -842,7 +843,7 @@
             <path d="M2 12h5l3-9 4 18 3-9h5" /></svg
           >Traffic lab</a
         >
-      </nav>
+      <a href="/studio">Studio</a></nav>
       <div class="local">
         <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
           <path d="M3 4h18v13H3zM12 17v4m-4 0h8" />
@@ -883,7 +884,7 @@
             </svg>
           </button>
         </div>
-        <div id="stage"></div>
+        <div id="stage"></div><a href="/studio?live" target="_blank" rel="noopener">Explore 3D network ↗</a>
         <div class="key">
           <span>Wi-Fi</span><span>Ethernet</span><span>Isolated</span
           ><strong class="pill" id="phase">Checking</strong>
@@ -1015,7 +1016,7 @@
     </details>
     <section id="feeds">
       <div class="map-row">
-        <h2>Frame monitor</h2>
+        <h2>Frame monitor</h2><a href="/studio?live#analysis" target="_blank" rel="noopener">Analyze frames ↗</a>
         <select id="view" aria-label="Reference frame mode">
           <option value="latest">Latest source report</option>
           <option value="matched">Match received frame</option>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Studio · NextGen Lab</title>
+    <link rel="stylesheet" href="/studio.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="/"
+          ><svg width="33" height="33" viewBox="0 0 40 40">
+            <path fill="#62efcd" d="M2 29L12 6h8L10 29zm11 0L23 6h8L21 29z" />
+            <path fill="#39acc5" d="M21 29l7-16 10 21h-9l-3-6-2 5z" /></svg
+          >NextGen <em>Lab</em></a
+        >
+        <div class="tabs">
+          <a href="#network">3D network</a
+          ><a href="#analysis">Frame analysis</a>
+        </div>
+        <a href="/challenge" target="_blank" rel="noopener" class="action"
+          >Open challenge →</a
+        >
+      </nav>
+    </header>
+    <main>
+      <div class="headline">
+        <div>
+          <div class="kicker">NextGen / Studio</div>
+          <h1 id="title">Network digital twin</h1>
+        </div>
+        <div class="tools">
+          <select id="mode" aria-label="Data source">
+            <option value="sample">Practice mode</option>
+            <option value="live">Challenge data</option></select
+          ><span id="badge"></span>
+        </div>
+      </div>
+      <p id="notice" role="status"></p>
+      <section id="network">
+        <div class="layout">
+          <div class="panel viewport">
+            <div class="tools floats">
+              <button id="less" aria-label="Zoom out">−</button
+              ><button id="more" aria-label="Zoom in">+</button
+              ><button id="reset">Reset view</button
+              ><button id="motion">Pause motion</button>
+            </div>
+            <canvas
+              id="map"
+              tabindex="0"
+              aria-label="Device map. Drag or use arrow keys to rotate. Select a device below for details."
+            ></canvas>
+            <div class="legend">
+              <span>Wi-Fi</span><span>Ethernet</span><span>Inactive</span
+              ><span>Warning</span>
+            </div>
+          </div>
+          <aside class="panel">
+            <div class="kicker">Device inspector</div>
+            <h2 id="device"></h2>
+            <div id="role"></div>
+            <div class="tools" id="devices"></div>
+            <dl id="specs"></dl>
+            <a id="inspect" class="action" href="#analysis">Inspect stream →</a>
+          </aside>
+        </div>
+        <div id="signals" class="stats"></div>
+        <p>
+          Drag to orbit, scroll to zoom or select a device. Moving dots show
+          relative receiver throughput. They are a visual guide, not individual
+          captured packets.
+        </p>
+      </section>
+      <section id="analysis" hidden>
+        <div class="panel" id="viewer">
+          <div class="toolbar">
+            <select aria-label="Video source" id="clip">
+              <option value="1">Pi 1 · Ocean swell</option>
+              <option value="2">Pi 2 · City lights</option>
+              <option value="3">Pi 3 · Caucasus peaks</option>
+            </select>
+            <div class="tools" id="views">
+              <button data-view="pair">Side by side</button
+              ><button data-view="wipe">Wipe</button
+              ><button data-view="heat">Difference</button>
+            </div>
+            <button id="full">Full screen</button>
+          </div>
+          <div id="picture">
+            <canvas
+              id="compare"
+              width="1920"
+              height="540"
+              aria-label="Frame inspection canvas"
+            ></canvas
+            ><span id="left"></span><span id="right"></span
+            ><span id="empty">Waiting for a frame</span>
+          </div>
+          <div class="toolbar" id="slider" hidden>
+            <label for="split">Original</label
+            ><input
+              id="split"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+            /><label for="split">Received</label>
+          </div>
+          <p id="caption"></p>
+          <div class="toolbar">
+            <div class="tools">
+              <button id="back" aria-label="Previous sample">←</button
+              ><button id="play" class="action">Pause</button
+              ><button id="forward" aria-label="Next sample">→</button>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="0"
+              value="0"
+              id="seek"
+              aria-label="Sample history"
+            /><output id="index"></output><button id="save">Save PNG</button>
+          </div>
+          <div class="tools" id="practice">
+            <label for="quality">JPEG preview</label
+            ><select id="quality">
+              <option value="0.2">Heavy compression</option>
+              <option value="0.55">Medium compression</option>
+              <option value="0.9">Light compression</option></select
+            ><button id="hold">Simulate freeze</button>
+          </div>
+          <div id="history" aria-label="Recent samples"></div>
+        </div>
+        <div id="measurements" class="stats"></div>
+        <details>
+          <summary>How to read these measurements</summary>
+          <p>
+            Studio samples the latest complete Challenge frame. Sequence jumps
+            can come from preview sampling. Only the final sender and receiver
+            reconciliation confirms how many frames were missing. The timeline
+            keeps up to 48 sampled pairs in this tab. Coral marks a simulated
+            hold or a receiver gap over 500 ms.
+          </p>
+          <p>
+            PSNR and SSIM compare decoded images at 960 × 540 with browser
+            resampling. PSNR uses RGB mean squared error. SSIM averages local
+            luminance similarity across non-overlapping 8 × 8 blocks, including
+            partial edge blocks. Higher values mean closer matches. These
+            estimates exclude missing frames and are separate from the saved
+            research metrics.
+          </p>
+          <p>
+            Keep the original Challenge frame monitor visible for browser
+            playback measurements. This inspector does not submit viewing
+            statistics. Practice uses local clips with browser JPEG compression.
+            Its freeze intentionally holds the comparison frame, so similarity
+            scores are suppressed during the mismatch.
+          </p>
+        </details>
+        <video id="source" hidden muted loop playsinline></video>
+      </section>
+    </main>
+    <script defer src="/twin.js"></script>
+    <script defer src="/analysis.js"></script>
+  </body>
+</html>

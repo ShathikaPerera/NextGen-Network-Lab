@@ -457,7 +457,8 @@
           transition: none;
         }
       }
-    </style>
+    @media(max-width:760px){.lab-nav nav,header nav{gap:10px;flex-wrap:wrap;justify-content:center}.lab-nav nav a,header nav a{font-size:12px}.lab-nav nav a .ico{display:none}}
+</style>
   </head>
   <body>
     <div class="wrap">
@@ -471,8 +472,8 @@
         <nav>
           <a href="/">Home</a><a href="/challenge">Challenge</a
           ><a href="/video">Video lab</a><a href="/traffic">Traffic lab</a>
-        </nav>
-        <span class="tag">Local workspace</span>
+        <a href="/studio">Studio</a></nav>
+        <a class="tag" href="/studio">Explore 3D network →</a>
       </header>
       <main>
         <div class="hero">
@@ -511,7 +512,7 @@
           </div>
           <div class="cards"></div>
         </section>
-        <section id="compare">
+        <section id="compare"><a href="/studio#analysis" style="display:inline-block;color:var(--accent);margin-bottom:12px">Open frame analysis →</a>
           <div class="row">
             <h2>Frame comparison</h2>
             <div class="kicker">Local simulation</div>

@@ -169,6 +169,13 @@ def main():
             except (ValueError,TypeError):self.respond(400,dict(error='Run could not start. Check SSH/power status, run settings and whether another run is active.'))
         def do_GET(self):
             if not self.local_request():self.respond(403,dict(error='Use the local dashboard address'));return
+            if self.path in ('/studio','/studio?live','/twin.js','/analysis.js','/studio.css'):
+                name='studio.html' if self.path in ('/studio','/studio?live') else self.path[1:]
+                body=Path(__file__).with_name(name).read_bytes()
+                mime={'html':'text/html','js':'text/javascript','css':'text/css'}[name.split('.')[-1]]
+                self.send_response(200);self.send_header('Content-Type',mime+'; charset=utf-8')
+                self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-cache')
+                self.end_headers();self.wfile.write(body);return
             if self.path in {f"/scene{i}.{ext}" for i in (1,2,3) for ext in ("mp4","jpg")}:
                 path=Path(__file__).with_name(self.path[1:])
                 size=path.stat().st_size
